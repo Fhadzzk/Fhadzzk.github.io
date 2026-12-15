@@ -1,256 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10230f">
-<title>Lumé Chat 2</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumé Chat 3</title>
 <style>
-:root{color-scheme:dark;--tx:#f2f7ee;--mu:#9fb39a;--li:#d4f01f;--blue:#38a9ff;--cd:rgba(255,255,255,.09);--panel:#16260f}
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-html,body{height:100%;background:#060d07;color:var(--tx)}
-body{background:radial-gradient(120% 55% at 50% 0,#4a6b22 0,#16300f 45%,#060d07 100%) fixed}
-#app{max-width:480px;margin:auto;height:100dvh;min-height:520px;position:relative;overflow:hidden}
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 16px max(12px,env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:48px}
-.h1{font-size:22px;font-weight:750;flex:1}
-.ib{width:44px;height:44px;border-radius:50%;background:var(--cd);border:1px solid #ffffff18;color:var(--tx);font-size:19px;display:grid;place-items:center;cursor:pointer;flex:none}
-.pill{padding:10px 18px;border-radius:22px;background:var(--cd);color:var(--mu);font-weight:600;font-size:14px}
-.pill.on{background:var(--li);color:#142006}
-.av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#6a9f2a,#1f4a1c);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none;background-size:cover;background-position:center;border:2px solid #d4f01f88}
-.list{flex:1;overflow:auto;padding-bottom:90px}
-.row{display:flex;gap:12px;align-items:center;padding:12px 10px;border-radius:18px;cursor:pointer;border-bottom:1px solid #ffffff0d}
-.row:active{background:var(--cd)}
-.t{flex:1;min-width:0}.row b{display:block}.row small{color:var(--mu);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm{font-size:12px;color:var(--mu);flex:none}
-.empty{text-align:center;color:var(--mu);margin-top:70px;line-height:1.6;padding:0 20px}.big{font-size:54px}
-.nav{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:40px;background:#283228dd;backdrop-filter:blur(12px);border:1px solid #ffffff1a}
-.nav button{width:54px;height:54px;border-radius:50%;border:0;background:#ffffff19;color:var(--tx);font-size:20px;cursor:pointer}
-.nav button.on{background:#fff;color:#111}.nav button.plus{background:var(--li);color:#142006;font-size:30px;font-weight:700}
-.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px 0}
-.m{max-width:80%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.m.me{align-self:flex-end;background:var(--li);color:#142006;border-bottom-right-radius:5px}
-.m.them{align-self:flex-start;background:var(--cd);border-bottom-left-radius:5px}
-.m i{display:block;font-style:normal;font-size:11px;text-align:right;margin-top:3px;opacity:.8}
-.tk{letter-spacing:-3px;font-weight:800;margin-left:4px}.tk.w{color:#fff}.tk.b{color:#1478d4}
-.hint{text-align:center;color:var(--mu);font-size:13px;margin:auto}
-.bar{display:flex;gap:8px;padding:10px 0 12px}
-input,textarea{font-size:16px;color:var(--tx)}
-.bar input,.f input,.f textarea,.searchInput{width:100%;background:var(--cd);border:1px solid #ffffff20;border-radius:24px;padding:13px 16px;outline:none}
-.f textarea{border-radius:18px;resize:vertical;min-height:85px}
-.f{display:flex;flex-direction:column;gap:12px;margin:12px 0}
-.btn{border:0;border-radius:24px;background:var(--li);color:#142006;font-weight:700;padding:13px 22px;font-size:15px;cursor:pointer}
-.btn:disabled{opacity:.6;cursor:wait}.btn.g{background:var(--cd);color:var(--tx)}
-.err{color:#ff9a91;font-size:14px;min-height:18px;overflow-wrap:anywhere}
-.wel{justify-content:center;text-align:center}.wel h1{font-size:30px;margin:8px 0}
-.pc{padding:18px;border-radius:28px;background:linear-gradient(160deg,#ffffff24,#ffffff09);border:1px solid #ffffff20;margin-bottom:16px}
-.pr{display:flex;align-items:center;gap:14px}.pc .av{width:84px;height:84px;font-size:34px;border-color:#fff}
-.pc h2{font-size:20px;overflow-wrap:anywhere}.uid{color:var(--mu);font-size:13px;margin-top:4px}
-.bio{margin:16px 0 12px;color:var(--tx);white-space:pre-wrap;overflow-wrap:anywhere}
-.stats{display:flex;gap:9px}.stats>div{flex:1;text-align:center;background:#0003;border:1px solid #ffffff14;border-radius:16px;padding:13px 3px}
-.stats b{display:block;font-size:19px}.stats span{font-size:11px;color:var(--mu)}
-.modal{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:5}
-.sheet{width:100%;max-height:88%;overflow:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:22px 18px 30px;border:1px solid #ffffff20}
-.sheet h3{font-size:20px}.sheet .f{margin-bottom:0}
-.settingRow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #ffffff20}
-.toggle{border:0;border-radius:20px;padding:9px 16px;font-weight:700;background:var(--cd);color:var(--mu);cursor:pointer}
-.toggle.on{background:var(--li);color:#142006}
-.themes{display:flex;gap:8px;margin:12px 0 18px}.themes button{flex:1;height:44px;border-radius:13px;border:2px solid #888;font-weight:600;cursor:pointer}.themes button.on{border-color:var(--li);box-shadow:0 0 0 2px var(--li)}
-.toast{position:absolute;top:12px;left:16px;right:16px;z-index:9;background:var(--li);color:#142006;padding:13px 16px;border-radius:16px;font-weight:650;box-shadow:0 6px 20px #0005}
-html[data-theme=putih]{color-scheme:light;--tx:#14201a;--mu:#5b6b60;--cd:#0000000d;--panel:#fff;background:#f3f6f1}
-html[data-theme=putih] body{background:#f3f6f1}
-html[data-theme=putih] .nav{background:#fffffff0;border-color:#0002}
-html[data-theme=putih] .nav button{color:#14201a;background:#0000000d}
-html[data-theme=putih] .nav button.on{background:#14201a;color:#fff}
-html[data-theme=putih] .pc{background:#fff;border-color:#0002}
-html[data-theme=putih] .stats>div{background:#00000008;border-color:#0001}
-html[data-theme=putih] .bio{color:#14201a}
-html[data-theme=putih] .m.them{background:#e6ece3}
-html[data-theme=hitam]{background:#000}
-html[data-theme=hitam] body{background:radial-gradient(120% 55% at 50% 0,#333 0,#111 45%,#000 100%) fixed}
-html[data-theme=biru]{background:#061428}
-html[data-theme=biru] body{background:radial-gradient(120% 55% at 50% 0,#2f6fd0 0,#12326a 45%,#061428 100%) fixed}
-@media(max-height:650px){.wel{overflow:auto;justify-content:flex-start}.nav button{width:48px;height:48px}}
-</style>
-</head>
-<body><main id="app"></main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot, addDoc, updateDoc, arrayUnion, serverTimestamp, orderBy, runTransaction, increment } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCTvoTWFcfl6-NJi6IuEtrTY27cXiDxEzw",
-  authDomain: "lumechat-2f9fc.firebaseapp.com",
-  projectId: "lumechat-2f9fc",
-  storageBucket: "lumechat-2f9fc.firebasestorage.app",
-  messagingSenderId: "850392184583",
-  appId: "1:850392184583:web:16fcab19bf720c370cf7a2"
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#eef3ff;--muted:#9aa9c5;--accent:#8b7cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2450,#0b1020 55%);font:15px system-ui;color:var(--text);min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(920px,100%);height:min(760px,94vh);background:#0e1629eF;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;box-shadow:0 24px 80px #0008}
+aside{width:260px;padding:22px;border-right:1px solid var(--line);background:#111a30}
+.logo{font-size:23px;font-weight:800;letter-spacing:.3px}.logo span{color:#a99fff}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.profile{margin-top:28px;padding:14px;background:#1a2540;border-radius:14px}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#9c8cff,#56d6c8);display:grid;place-items:center;color:#10152a;font-weight:900}
+.row{display:flex;align-items:center;gap:10px}.name{font-weight:700}.small{font-size:12px;color:var(--muted)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}.top{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chat{padding:22px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.bubble{max-width:78%;padding:12px 15px;border-radius:16px;background:#1b2947;line-height:1.5;white-space:pre-wrap}.mine{align-self:flex-end;background:#5148a5}.hint{color:var(--muted);font-size:13px;text-align:center;margin:auto}
+.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0a1223;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);outline:none}button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;padding:0 18px;cursor:pointer}button:hover{filter:brightness(1.12)}
+.auth{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:20px}.auth h1{margin:0 0 6px}.auth p{color:var(--muted);margin:0 0 22px}.auth input{width:100%;margin:7px 0 12px}.auth button{height:46px;width:100%;margin-top:6px}.switch{background:none;color:#b9b1ff;padding:12px 0 0;width:100%}.error{color:#ff9baf;font-size:13px;min-height:18px}
+@media(max-width:650px){.app{height:94vh}aside{display:none}.bubble{max-width:90%}}
+</style></head>
+<body>
+<section id="auth" class="auth">
+ <div class="logo">Lumé <span>Chat 3</span></div><p>Ruang ngobrol sederhana bersama AI.</p>
+ <h1 id="authTitle">Masuk</h1>
+ <label class="small">Nama pengguna (saat daftar)</label><input id="username" placeholder="Contoh: Zenn" autocomplete="username">
+ <label class="small">Email</label><input id="email" type="email" placeholder="nama@email.com" autocomplete="email">
+ <label class="small">Password</label><input id="password" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+ <div class="error" id="error"></div><button id="submit">Masuk</button>
+ <button class="switch" id="toggle">Belum punya akun? Daftar</button>
+</section>
+<section id="app" class="app" hidden>
+ <aside><div class="logo">Lumé <span>Chat 3</span></div><div class="sub">YOUR SPACE TO TALK</div>
+ <div class="profile row"><div class="avatar" id="avatar">L</div><div><div class="name" id="profileName">Pengguna</div><div class="small">Akun di perangkat ini</div></div></div>
+ <p class="small" style="margin-top:24px">Percakapan</p><div class="small">✦ Chat dengan Lumé AI</div>
+ </aside>
+ <main><div class="top"><div><b>Lumé AI</b><div class="small">Asisten percakapan demo</div></div><button id="logout">Keluar</button></div>
+ <div class="chat" id="chat"><div class="hint">Halo! Aku Lumé AI. Ada yang ingin kamu tanyakan?</div></div>
+ <form class="composer" id="form"><input id="message" placeholder="Tulis pesan..." autocomplete="off"><button>Kirim</button></form>
+ </main>
+</section>
+<script>
+const $=id=>document.getElementById(id);let registering=false,user=null;
+function getUsers(){try{return JSON.parse(localStorage.getItem('lume_users')||'{}')}catch{return {}}}
+function showError(s){$('error').textContent=s}
+function renderAuth(){ $('auth').hidden=false;$('app').hidden=true;$('authTitle').textContent=registering?'Daftar akun':'Masuk';$('username').style.display=registering?'block':'none';$('submit').textContent=registering?'Buat akun':'Masuk';$('toggle').textContent=registering?'Sudah punya akun? Login':'Belum punya akun? Daftar';showError('')}
+$('toggle').onclick=()=>{registering=!registering;renderAuth()};
+$('submit').onclick=()=>{
+ const email=$('email').value.trim().toLowerCase(),pass=$('password').value,name=$('username').value.trim();
+ if(!email||!pass){showError('Isi email dan password dulu.');return}
+ if(registering){if(!name){showError('Isi nama pengguna.');return}if(pass.length<6){showError('Password minimal 6 karakter.');return}
+ let users=getUsers();if(users[email]){showError('Email sudah terdaftar. Silakan login.');return}
+ users[email]={name,pass};localStorage.setItem('lume_users',JSON.stringify(users));showError('Akun berhasil dibuat. Silakan login.');registering=false;renderAuth();$('email').value=email;$('password').value='';
+ }else{let u=getUsers()[email];if(!u||u.pass!==pass){showError('Email atau password tidak cocok.');return}user={email,name:u.name};localStorage.setItem('lume_session',JSON.stringify(user));enter()}
 };
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const root = document.getElementById("app");
-let user=null, profile=null, chats=[], active=null, stopChats=null, stopMsgs=null, messages=[], authMode="register";
-let theme=localStorage.getItem("lume_theme")||"hijau";
-document.documentElement.dataset.theme=theme;
-const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const stamp = value => {if(!value)return "";const d=value.toDate?value.toDate():new Date(value);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
-const avatar = p => `<div class="av" ${p?.avatar?`style="background-image:url('${p.avatar}')"`:""}>${p?.avatar?"":esc((p?.name||"?").charAt(0).toUpperCase())}</div>`;
-const notify = text => {const old=document.querySelector(".toast");if(old)old.remove();const el=document.createElement("div");el.className="toast";el.textContent=text;root.append(el);setTimeout(()=>el.remove(),3000)};
-function modal(content){const el=document.createElement("div");el.className="modal";el.innerHTML=`<section class="sheet">${content}</section>`;el.addEventListener("click",e=>{if(e.target===el)el.remove()});root.append(el);return el}
-function nav(which){return `<nav class="nav"><button class="${which==="list"?"on":""}" data-action="home">💬</button><button class="plus" data-action="find">+</button><button class="${which==="profile"?"on":""}" data-action="profile">👤</button></nav>`}
-function authScreen(){
- root.innerHTML=`<section class="scr wel"><div style="font-size:56px">🌿</div><h1>Lumé Chat 2</h1><p style="color:var(--mu)">Chat bersama teman secara realtime</p><div class="f">
- ${authMode==="register"?`<input id="name" placeholder="Nama kamu" maxlength="24"><input id="username" placeholder="@username unik" maxlength="20" autocapitalize="none">`:""}
- <input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Password (minimal 6 karakter)" autocomplete="${authMode==="register"?"new-password":"current-password"}">
- <div class="err" id="authError"></div><button class="btn" id="authButton">${authMode==="register"?"Daftar akun":"Masuk"}</button>
- <button class="btn g" id="switchAuth">${authMode==="register"?"Sudah punya akun? Login":"Belum punya akun? Daftar"}</button></div></section>`;
- document.getElementById("authButton").onclick=authenticate;
- document.getElementById("switchAuth").onclick=()=>{authMode=authMode==="register"?"login":"register";authScreen()};
-}
-async function authenticate(){
- const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,button=document.getElementById("authButton"),error=document.getElementById("authError");
- const fail=t=>{error.textContent=t};
- if(!email||!password){fail("Isi email dan password terlebih dahulu.");return}
- if(password.length<6){fail("Password minimal 6 karakter.");return}
- button.disabled=true;
- try{
-  if(authMode==="register"){
-   const name=document.getElementById("name").value.trim(),username=document.getElementById("username").value.trim().replace(/^@/,"").toLowerCase();
-   if(!name)throw Error("Nama wajib diisi.");
-   if(!/^[a-z0-9_.]{3,20}$/.test(username))throw Error("Username harus 3–20 karakter: huruf kecil, angka, titik, atau underscore.");
-   const cred=await createUserWithEmailAndPassword(auth,email,password),uid=cred.user.uid;
-   try{
-    await runTransaction(db,async tx=>{
-     const ref=doc(db,"usernames",username),existing=await tx.get(ref);
-     if(existing.exists())throw Error("Username sudah dipakai. Coba username lain.");
-     tx.set(ref,{uid});
-     tx.set(doc(db,"users",uid),{name,username,bio:"Hi!",avatar:"",createdAt:serverTimestamp(),followers:0,following:0,viewers:0});
-    });
-   }catch(err){await signOut(auth);throw err}
-  }else await signInWithEmailAndPassword(auth,email,password);
- }catch(e){fail(friendlyError(e))}
- finally{button.disabled=false}
-}
-function friendlyError(e){
- const code=e?.code||"";
- const map={"auth/email-already-in-use":"Email sudah terdaftar. Coba login.","auth/invalid-email":"Format email tidak valid.","auth/weak-password":"Password terlalu mudah; gunakan minimal 6 karakter.","auth/invalid-credential":"Email atau password salah.","auth/user-not-found":"Akun tidak ditemukan.","auth/network-request-failed":"Koneksi internet bermasalah.","permission-denied":"Akses ditolak oleh Firestore Rules. Periksa Rules Firebase."};
- return map[code]||e.message||"Terjadi kesalahan.";
-}
-function renderList(){
- if(!profile)return;
- root.innerHTML=`<section class="scr"><header class="top">${avatar(profile)}<div class="t"><b>${esc(profile.name)}</b><small>@${esc(profile.username)}</small></div><button class="ib" data-action="find">🔍</button></header><div class="tabs"><span class="pill on">Pesan</span></div><div class="list" id="chatList">${chats.length?"":`<div class="empty"><div class="big">🍃</div><b>Belum ada chat</b><br>Tekan + untuk mencari teman lewat @username.</div>`}</div>${nav("list")}</section>`;
- const list=document.getElementById("chatList");
- chats.forEach(c=>{const row=document.createElement("div");row.className="row";row.innerHTML=`${avatar(c.peer)}<div class="t"><b>${esc(c.peer?.name||"Pengguna")}</b><small>${esc(c.lastMessage||"Mulai percakapan")}</small></div><span class="tm">${stamp(c.updatedAt)}</span>`;row.onclick=()=>openChat(c);list.append(row)});
-}
-function listenChats(){
- if(stopChats)stopChats();
- const q=query(collection(db,"chats"),where("participants","array-contains",user.uid));
- stopChats=onSnapshot(q,async snap=>{
-  try{
-   const result=await Promise.all(snap.docs.map(async item=>{
-    const data=item.data(),otherUid=data.participants.find(id=>id!==user.uid),otherSnap=await getDoc(doc(db,"users",otherUid));
-    return {id:item.id,...data,peer:otherSnap.exists()?otherSnap.data():{name:"Pengguna"}};
-   }));
-   chats=result.sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));
-   if(!active)renderList();
-  }catch(e){notify("Gagal memuat daftar chat: "+friendlyError(e))}
- },e=>notify("Gagal memuat chat: "+friendlyError(e)));
-}
-async function findFriend(){
- const d=modal(`<h3>Cari teman</h3><p style="color:var(--mu);font-size:13px;margin:7px 0 12px">Masukkan username teman, boleh memakai @.</p><div class="f"><input id="friendName" placeholder="@username" autocapitalize="none"><div class="err" id="friendError"></div><button class="btn" id="searchFriend">Cari & buka chat</button></div>`);
- const input=d.querySelector("#friendName"),err=d.querySelector("#friendError"),button=d.querySelector("#searchFriend");
- button.onclick=async()=>{
-  const username=input.value.trim().replace(/^@/,"").toLowerCase();
-  if(!/^[a-z0-9_.]{3,20}$/.test(username)){err.textContent="Masukkan username yang valid.";return}
-  if(username===profile.username){err.textContent="Itu username akunmu sendiri.";return}
-  button.disabled=true;err.textContent="Mencari...";
-  try{
-   const nameSnap=await getDoc(doc(db,"usernames",username));
-   if(!nameSnap.exists())throw Error("Username tidak ditemukan.");
-   const otherUid=nameSnap.data().uid,otherSnap=await getDoc(doc(db,"users",otherUid));
-   if(!otherSnap.exists())throw Error("Profil pengguna tidak ditemukan.");
-   const participants=[user.uid,otherUid].sort(),id=participants.join("_"),ref=doc(db,"chats",id),chatSnap=await getDoc(ref);
-   if(!chatSnap.exists())await setDoc(ref,{participants,lastMessage:"",updatedAt:serverTimestamp()});
-   d.remove();openChat({id,participants,peer:otherSnap.data()});
-  }catch(e){err.textContent=friendlyError(e);button.disabled=false}
- };
-}
-function openChat(c){
- active=c;if(stopMsgs)stopMsgs();
- root.innerHTML=`<section class="scr"><header class="top"><button class="ib" id="back">‹</button>${avatar(c.peer)}<div class="t"><b>${esc(c.peer?.name||"Pengguna")}</b><small>@${esc(c.peer?.username||"")}</small></div></header><div class="msgs" id="messages"><div class="hint">Memuat pesan…</div></div><div class="bar"><input id="messageInput" placeholder="Tulis pesan..." maxlength="4000" autocomplete="off"><button class="btn" id="sendMessage">➤</button></div></section>`;
- document.getElementById("back").onclick=()=>{active=null;if(stopMsgs)stopMsgs();stopMsgs=null;renderList()};
- document.getElementById("sendMessage").onclick=sendMessage;
- document.getElementById("messageInput").onkeydown=e=>{if(e.key==="Enter")sendMessage()};
- const q=query(collection(db,"chats",c.id,"messages"),orderBy("createdAt","asc"));
- stopMsgs=onSnapshot(q,snap=>{messages=snap.docs.map(d=>({id:d.id,...d.data()}));renderMessages();markRead()},e=>notify("Gagal memuat pesan: "+friendlyError(e)));
-}
-function renderMessages(){
- const box=document.getElementById("messages");if(!box)return;
- box.innerHTML=messages.length?messages.map(m=>{
-  const mine=m.senderId===user.uid,read=(m.readBy||[]).some(id=>id!==user.uid);
-  return `<div class="m ${mine?"me":"them"}">${esc(m.text)}<i>${stamp(m.createdAt)} ${mine?`<span class="tk ${read?"b":"w"}">✓✓</span>`:""}</i></div>`;
- }).join(""):`<div class="hint">Belum ada pesan. Mulai percakapan 👋</div>`;
- box.scrollTop=box.scrollHeight;
-}
-async function sendMessage(){
- const input=document.getElementById("messageInput"),text=input.value.trim();if(!text||!active)return;
- if(text.length>4000){notify("Pesan maksimal 4000 karakter.");return}
- input.value="";
- try{
-  await addDoc(collection(db,"chats",active.id,"messages"),{senderId:user.uid,text,readBy:[user.uid],createdAt:serverTimestamp()});
-  await updateDoc(doc(db,"chats",active.id),{lastMessage:text,updatedAt:serverTimestamp()});
- }catch(e){input.value=text;notify("Pesan gagal dikirim: "+friendlyError(e))}
-}
-async function markRead(){
- if(!active||!user)return;
- const unread=messages.filter(m=>m.senderId!==user.uid&&!(m.readBy||[]).includes(user.uid));
- for(const m of unread){try{await updateDoc(doc(db,"chats",active.id,"messages",m.id),{readBy:arrayUnion(user.uid)})}catch(e){console.error(e)}}
-}
-async function showProfile(){
- const snap=await getDoc(doc(db,"users",user.uid));if(snap.exists())profile=snap.data();
- root.innerHTML=`<section class="scr"><header class="top"><button class="ib" data-action="home">‹</button><div class="h1">Profil</div><button class="ib" id="settings">⚙️</button></header><div class="list"><div class="pc"><div class="pr">${avatar(profile)}<div class="t"><h2>${esc(profile.name)}</h2><div class="uid">@${esc(profile.username)}</div></div></div><div class="bio">${esc(profile.bio||"")}</div><div class="stats"><div><b>${profile.following||0}</b><span>Mengikuti</span></div><div><b>${profile.followers||0}</b><span>Pengikut</span></div><div><b>${profile.viewers||0}</b><span>Viewers</span></div></div></div><button class="btn g" id="editProfile" style="width:100%;margin-bottom:10px">Edit profil</button><button class="btn g" id="logout" style="width:100%">Keluar dari akun</button></div>${nav("profile")}</section>`;
- document.getElementById("editProfile").onclick=editProfile;
- document.getElementById("settings").onclick=settings;
- document.getElementById("logout").onclick=async()=>{if(confirm("Yakin ingin keluar dari akun?")){if(stopChats)stopChats();if(stopMsgs)stopMsgs();await signOut(auth)}};
-}
-function editProfile(){
- const d=modal(`<h3>Edit profil</h3><div class="f"><label>Nama</label><input id="editName" maxlength="24" value="${esc(profile.name)}"><label>Bio</label><textarea id="editBio" maxlength="160">${esc(profile.bio||"")}</textarea><label>Foto profil</label><input id="editPhoto" type="file" accept="image/*"><div class="err" id="editError"></div><button class="btn" id="saveProfile">Simpan</button></div>`);
- d.querySelector("#saveProfile").onclick=async()=>{
-  const name=d.querySelector("#editName").value.trim(),bio=d.querySelector("#editBio").value.trim(),file=d.querySelector("#editPhoto").files[0],err=d.querySelector("#editError");
-  if(!name){err.textContent="Nama wajib diisi.";return}
-  let avatarData=profile.avatar||"";
-  if(file){
-   if(file.size>2*1024*1024){err.textContent="Ukuran foto maksimal 2 MB.";return}
-   try{avatarData=await resizeImage(file)}catch(e){err.textContent="Foto tidak bisa dibaca.";return}
-  }
-  try{await updateDoc(doc(db,"users",user.uid),{name,bio,avatar:avatarData});profile={...profile,name,bio,avatar:avatarData};d.remove();showProfile()}catch(e){err.textContent=friendlyError(e)}
- };
-}
-function resizeImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement("canvas"),scale=Math.min(1,320/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL("image/jpeg",.78))};img.onerror=reject;img.src=url})}
-function settings(){
- const d=modal(`<h3>Pengaturan</h3><div class="settingRow"><span>Tema aplikasi</span><span style="color:var(--mu)">Pilih warna</span></div><div class="themes">${[["putih","Putih","#fff","#111"],["hitam","Hitam","#000","#fff"],["hijau","Hijau","#2f6b1f","#fff"],["biru","Biru","#1e5bb8","#fff"]].map(t=>`<button data-theme="${t[0]}" class="${theme===t[0]?"on":""}" style="background:${t[2]};color:${t[3]}">${t[1]}</button>`).join("")}</div><button class="btn" id="done" style="width:100%">Selesai</button>`);
- d.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{theme=b.dataset.theme;document.documentElement.dataset.theme=theme;localStorage.setItem("lume_theme",theme);d.querySelectorAll("[data-theme]").forEach(x=>x.classList.toggle("on",x===b))});
- d.querySelector("#done").onclick=()=>d.remove();
-}
-document.addEventListener("click",e=>{
- const el=e.target.closest("[data-action]");if(!el)return;
- const action=el.dataset.action;
- if(action==="home"){active=null;if(stopMsgs)stopMsgs();renderList()}
- if(action==="find")findFriend();
- if(action==="profile")showProfile();
-});
-onAuthStateChanged(auth,async current=>{
- user=current;
- if(!current){profile=null;chats=[];active=null;if(stopChats)stopChats();stopChats=null;authScreen();return}
- try{
-  const snap=await getDoc(doc(db,"users",current.uid));
-  if(!snap.exists()){notify("Profil akun tidak ditemukan.");await signOut(auth);return}
-  profile=snap.data();listenChats();
- }catch(e){root.innerHTML=`<section class="scr wel"><h2>Gagal memuat akun</h2><p class="err">${esc(friendlyError(e))}</p><button class="btn" onclick="location.reload()">Coba lagi</button></section>`}
-});
-</script>
-</body>
-</html>
+function enter(){if(!user){try{user=JSON.parse(localStorage.getItem('lume_session')||'null')}catch{}}if(!user)return;
+ $('auth').hidden=true;$('app').hidden=false;$('profileName').textContent=user.name;$('avatar').textContent=user.name.slice(0,1).toUpperCase()}
+$('logout').onclick=()=>{localStorage.removeItem('lume_session');user=null;renderAuth()};
+$('form').onsubmit=e=>{e.preventDefault();let msg=$('message').value.trim();if(!msg)return;add(msg,true);$('message').value='';setTimeout(()=>add(reply(msg),false),350)};
+function add(text,mine){let d=document.createElement('div');d.className='bubble'+(mine?' mine':'');d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+function reply(msg){let s=msg.toLowerCase();if(/halo|hai|hello|pagi|siang|malam/.test(s))return'Halo juga! Ada yang bisa Lumé bantu?';if(s.includes('nama'))return'Aku Lumé AI, teman ngobrol virtualmu.';if(s.includes('bantu'))return'Tentu. Ceritakan apa yang ingin kamu kerjakan, nanti kita bahas langkah demi langkah.';return'Aku menerima pesanmu: “'+msg+'”. Ini masih versi demo offline, jadi jawabanku terbatas. Untuk AI sungguhan, aplikasi perlu dihubungkan ke layanan AI melalui backend yang aman.'}
+renderAuth();enter();
+</script></body></html>
