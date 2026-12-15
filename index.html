@@ -1,289 +1,168 @@
-
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BlueTalk</title>
+<html lang="id"><head><meta charset="utf-8"><title>Lumé Chat 2</title>
+<meta name="claude:search" content="Aplikasi chat mobile gelap hijau dengan aksen lime. Tambah teman lewat @username, centang dua putih berubah biru saat dibaca, profil gaya TikTok dengan follow, followers dan viewers. Mirip WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f0f2f5;color:#111b21
-}
-button,input{font:inherit}
-button{cursor:pointer}
-#loading{
- position:fixed;inset:0;background:#075e48;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;color:white;z-index:10
-}
-.logo{font-size:34px;font-weight:bold}
-.loader{
- width:38px;height:38px;border:4px solid #ffffff55;
- border-top-color:white;border-radius:50%;
- animation:spin .8s linear infinite;margin-top:30px
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-#login{
- display:none;min-height:100vh;
- align-items:center;justify-content:center;padding:20px
-}
-.login-card{
- background:white;width:100%;max-width:390px;
- padding:30px 24px;border-radius:15px;
- box-shadow:0 5px 25px #00000010;text-align:center
-}
-.login-card h1{color:#087c5b}
-.login-card p{color:#667781}
-.field{
- width:100%;padding:14px;margin:9px 0;
- border:1px solid #ddd;border-radius:9px;outline:none
-}
-.main-btn{
- width:100%;padding:14px;border:0;
- border-radius:9px;background:#087c5b;
- color:white;font-weight:bold;margin-top:10px
-}
-.google{
- background:white;color:#222;
- border:1px solid #ddd
-}
-#app{display:none;height:100dvh}
-.layout{display:flex;height:100%}
-.sidebar{
- width:360px;background:white;
- border-right:1px solid #ddd;display:flex;
- flex-direction:column
-}
-.top{
- padding:18px;background:#087c5b;
- color:white;display:flex;
- justify-content:space-between;align-items:center
-}
-.top h2{margin:0}
-.search{padding:12px}
-.search input{
- width:100%;padding:12px;
- border:0;background:#f0f2f5;border-radius:9px
-}
-.contact{
- display:flex;align-items:center;
- padding:14px;gap:12px;border-bottom:1px solid #eee;
- cursor:pointer
-}
-.contact:hover{background:#f4f6f6}
-.avatar{
- width:46px;height:46px;border-radius:50%;
- background:#d8eee6;display:flex;
- justify-content:center;align-items:center;
- color:#087c5b;font-weight:bold;font-size:18px;
- flex-shrink:0
-}
-.info{flex:1;min-width:0}
-.info b{display:block}
-.info small{color:#667781}
-.chat{
- flex:1;display:flex;flex-direction:column;
- background:#efeae2;min-width:0
-}
-.chat-header{
- background:#f7f7f7;padding:13px;
- display:flex;align-items:center;gap:12px
-}
-.messages{
- flex:1;overflow-y:auto;padding:18px;
- display:flex;flex-direction:column;gap:12px
-}
-.bubble{
- padding:10px 13px;border-radius:10px;
- max-width:80%;background:white;
- align-self:flex-start;overflow-wrap:anywhere
-}
-.mine{background:#d9fdd3;align-self:flex-end}
-.send{
- display:flex;gap:8px;padding:12px;
- background:#f7f7f7
-}
-.send input{
- flex:1;min-width:0;border:0;
- padding:13px;border-radius:25px;outline:none
-}
-.send button{
- border:0;background:#087c5b;color:white;
- width:48px;border-radius:50%
-}
-.welcome{
- flex:1;display:flex;align-items:center;
- justify-content:center;text-align:center;
- flex-direction:column;color:#667781;padding:20px
-}
-.welcome h1{color:#087c5b}
-#mobileBack{display:none}
-@media(max-width:650px){
- .sidebar{width:100%}
- .chat{display:none;width:100%}
- .layout.open .sidebar{display:none}
- .layout.open .chat{display:flex}
- #mobileBack{display:block}
-}
-</style>
-</head>
-<body>
-
-<div id="loading">
- <div class="logo">BlueTalk</div>
- <p>Connecting people...</p>
- <div class="loader"></div>
-</div>
-
-<section id="login">
- <div class="login-card">
-  <div class="logo">BlueTalk</div>
-  <p>Connect with everyone.</p>
-
-  <button class="main-btn google" onclick="googleLogin()">
-   🌐 Continue with Google
-  </button>
-
-  <p>Or continue with Email / Phone</p>
-
-  <input class="field" id="identity"
-   placeholder="Email or phone number">
-
-  <button class="main-btn" onclick="login()">
-   Continue
-  </button>
-
-  <p style="font-size:12px">
-   By continuing, you agree to our Terms and Privacy Policy.
-  </p>
- </div>
-</section>
-
-<section id="app">
- <div class="layout" id="layout">
-
-  <div class="sidebar">
-   <div class="top">
-    <h2>BlueTalk</h2>
-    <button onclick="logout()"
-     style="background:none;border:0;color:white">
-     Logout
-    </button>
-   </div>
-
-   <div class="search">
-    <input placeholder="Search chats...">
-   </div>
-
-   <div class="contact" onclick="openChat('Alex','A')">
-    <div class="avatar">A</div>
-    <div class="info">
-     <b>Alex</b><small>Hey! How are you?</small>
-    </div>
-   </div>
-
-   <div class="contact" onclick="openChat('Friends','F')">
-    <div class="avatar">F</div>
-    <div class="info">
-     <b>Friends</b><small>Welcome to BlueTalk!</small>
-    </div>
-   </div>
-
-   <div class="contact" onclick="openChat('Support','S')">
-    <div class="avatar">S</div>
-    <div class="info">
-     <b>Support</b><small>How can we help?</small>
-    </div>
-   </div>
-  </div>
-
-  <div class="chat">
-   <div class="chat-header">
-    <button id="mobileBack" onclick="backChat()">←</button>
-    <div class="avatar" id="chatAvatar">?</div>
-    <b id="chatName">BlueTalk</b>
-   </div>
-
-   <div class="welcome" id="welcome">
-    <h1>BlueTalk</h1>
-    <p>Select a conversation to start chatting.</p>
-   </div>
-
-   <div class="messages" id="messages"
-    style="display:none"></div>
-
-   <div class="send">
-    <input id="message" placeholder="Type a message..."
-     onkeydown="if(event.key==='Enter')sendMessage()">
-    <button onclick="sendMessage()">➤</button>
-   </div>
-  </div>
-
- </div>
-</section>
-
+:root{color-scheme:dark;--tx:#f2f7ee;--mu:#9fb39a;--li:#d4f01f;--bl:#38a9ff;--cd:rgba(255,255,255,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{height:100%;color:var(--tx);background:#060d07}
+body{background:radial-gradient(120% 55% at 50% 0,#4a6b22 0,#16300f 45%,#060d07 100%) fixed}
+#app{max-width:480px;margin:auto;height:100%;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 16px 0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.h1{font-size:22px;font-weight:700;flex:1}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--cd);border:1px solid rgba(255,255,255,.08);color:var(--tx);font-size:18px;display:grid;place-items:center;cursor:pointer;flex:none}
+.pill{padding:10px 18px;border-radius:22px;background:var(--cd);color:var(--mu);font-weight:600;font-size:14px;white-space:nowrap}
+.pill.on{background:var(--li);color:#142006}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow:auto}
+.sc{display:flex;justify-content:space-around;margin-bottom:10px;font-size:12px;text-align:center}
+.sc div{cursor:pointer}.sc .ib{width:50px;height:50px;margin:0 auto 6px;font-size:20px}
+.av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#6a9f2a,#1f4a1c);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none;background-size:cover;background-position:center;border:2px solid rgba(212,240,31,.55)}
+.list{flex:1;overflow:auto;padding-bottom:110px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 10px;border-radius:18px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+.row:active{background:var(--cd)}
+.row .t{flex:1;min-width:0}.row b{display:block}
+.row small{color:var(--mu);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:12px;color:var(--mu);flex:none}
+.empty{text-align:center;color:var(--mu);margin-top:70px;line-height:1.6;padding:0 20px}
+.empty .big{font-size:54px}
+.nav{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:40px;background:rgba(40,50,40,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
+.nav button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--tx);font-size:20px;cursor:pointer}
+.nav button.on{background:#fff;color:#111}.nav button.plus{background:var(--li);color:#142006;font-size:30px;font-weight:700}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.m{max-width:78%;padding:9px 12px;border-radius:18px;font-size:15px;line-height:1.35;word-wrap:break-word}
+.m.me{align-self:flex-end;background:var(--li);color:#142006;border-bottom-right-radius:5px}
+.m.th{align-self:flex-start;background:var(--cd);border-bottom-left-radius:5px}
+.m i{display:block;font-style:normal;font-size:11px;text-align:right;margin-top:3px;opacity:.8}
+.tk{letter-spacing:-3px;font-weight:800;margin-left:3px}.tk.w{color:#fff;text-shadow:0 0 2px #333}.tk.b{color:#1478d4}
+.hint{text-align:center;color:var(--mu);font-size:13px;margin:auto}
+.bar{display:flex;gap:8px;padding:10px 0 12px}
+input,textarea{font-size:16px;color:var(--tx)}
+.bar input,.f input,.f textarea{flex:1;width:100%;background:var(--cd);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:13px 16px;outline:none}
+.f textarea{border-radius:18px;resize:none;height:90px}
+.f{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.btn{border:0;border-radius:24px;background:var(--li);color:#142006;font-weight:700;padding:13px 22px;font-size:15px;cursor:pointer}
+.btn.g{background:var(--cd);color:var(--tx)}
+.err{color:#ff8a80;font-size:14px;min-height:18px}
+.wel{justify-content:center;text-align:center}.wel h1{font-size:30px;margin-bottom:6px}
+.pc{padding:18px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+.pr{display:flex;align-items:center;gap:14px}.aw{position:relative;flex:none}
+.pc .av{width:84px;height:84px;font-size:34px;border:2px solid #fff}
+.bd{position:absolute;top:0;right:0;width:22px;height:22px;border-radius:50%;background:#2e9bff;color:#fff;font-weight:700;display:grid;place-items:center;border:2px solid #16300f;font-size:15px}
+.pc h2{font-size:22px}.uid{color:var(--mu);font-size:13px;margin-top:4px}
+.bio{margin:16px 0 12px;color:#e3ecdd}
+.st{display:flex;gap:10px}.st div{flex:1;text-align:center;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 4px}
+.st b{display:block;font-size:20px}.st span{font-size:12px;color:var(--mu)}
+.mod{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5}
+.mod>div{width:100%;background:var(--mb,#16260f);border-radius:28px 28px 0 0;padding:22px 18px 28px;border:1px solid rgba(255,255,255,.1)}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.tg{border:0;border-radius:20px;padding:9px 16px;font-weight:700;background:var(--cd);color:var(--mu);cursor:pointer;font-size:14px}.tg.on{background:var(--li);color:#142006}
+.th{display:flex;gap:8px;margin:12px 0 18px}.th button{flex:1;height:46px;border-radius:14px;border:2px solid rgba(128,128,128,.4);font-weight:600;cursor:pointer;font-size:13px}.th button.on{border-color:var(--li);box-shadow:0 0 0 2px var(--li)}
+.gl{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:var(--tx);border-radius:20px;padding:10px 14px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);flex:none;white-space:nowrap}
+.lb{font-size:13px;color:var(--mu);margin:0 0 -6px 6px}
+.pr>div:nth-child(2){flex:1;min-width:0}.pc h2{font-size:20px;overflow-wrap:anywhere}
+html[data-th=putih] .gl{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18);box-shadow:none}
+.toast{position:absolute;top:12px;left:16px;right:16px;z-index:9;background:var(--li);color:#142006;padding:13px 16px;border-radius:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+html[data-th=hitam]{background:#000}html[data-th=hitam] body{background:radial-gradient(120% 55% at 50% 0,#2e2e2e 0,#111 45%,#000 100%) fixed}
+html[data-th=biru]{background:#061428}html[data-th=biru] body{background:radial-gradient(120% 55% at 50% 0,#2f6fd0 0,#12326a 45%,#061428 100%) fixed}
+html[data-th=putih]{color-scheme:light;--tx:#14201a;--mu:#5b6b60;--cd:rgba(0,0,0,.07);--mb:#fff;background:#f3f6f1}html[data-th=putih] body{background:#f3f6f1}
+html[data-th=putih] .nav{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.1)}html[data-th=putih] .nav button{color:#14201a;background:rgba(0,0,0,.07)}html[data-th=putih] .nav button.on{background:#14201a;color:#fff}html[data-th=putih] .nav button.plus{background:var(--li)}
+html[data-th=putih] .pc{background:#fff;border-color:rgba(0,0,0,.1)}html[data-th=putih] .st div{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}html[data-th=putih] .bd{border-color:#fff}html[data-th=putih] .bio{color:#14201a}html[data-th=putih] .ib,html[data-th=putih] .bar input,html[data-th=putih] .f input,html[data-th=putih] .f textarea{border-color:rgba(0,0,0,.15)}html[data-th=putih] .m.th{background:#e6ece3}
+</style></head><body><div id="app"></div>
 <script>
-const loading=document.getElementById("loading");
-const loginPage=document.getElementById("login");
-const app=document.getElementById("app");
+const K="lume2",RP=["Halo juga! 😊","Wah, apa kabar?","Boleh banget!","Haha iya betul","Oke siap 👍","Lagi apa nih?"];
+const DIR={alex:["Alex","Hey! How are you?"],eva:["Eva Robinson","Share a fun fact about yourself"],miri:["Miri","Love ✿"],support:["Support","Ada yang bisa dibantu?"]};
+let S={me:{name:"",user:"",bio:"",avatar:"",done:false,following:0,followers:0,viewers:0},chats:[]},V={s:"list",i:0};
+const A=document.getElementById("app");
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+S.set=S.set||{msg:true,fol:true,th:"hijau"};document.documentElement.dataset.th=S.set.th;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const av=p=>`<div class="av" ${p.avatar?`style="background-image:url(${p.avatar})"`:""}>${p.avatar?"":esc((p.name||"?")[0].toUpperCase())}</div>`;
+const nowT=()=>{const d=new Date();return d.getHours()+":"+("0"+d.getMinutes()).slice(-2)};
+const tick=m=>m.me?`<span class="tk ${m.read?"b":"w"}">✓✓</span>`:"";
+const nav=()=>`<div class="nav"><button class="${V.s=="list"?"on":""}" data-a="go" data-v="list">💬</button><button class="plus" data-a="add">+</button><button class="${V.s=="me"?"on":""}" data-a="go" data-v="me">👤</button></div>`;
 
-setTimeout(()=>{
- loading.style.display="none";
- loginPage.style.display="flex";
-},1800);
+function draw(){
+ if(!S.me.done)return welcome();
+ if(V.s=="chat"&&S.chats[V.i])return chat();
+ if(V.s=="prof"&&S.chats[V.i])return prof(S.chats[V.i],false);
+ if(V.s=="me")return prof(S.me,true);
+ V.s="list";list()}
 
-function googleLogin(){
- alert("Google OAuth belum dikonfigurasi. Hubungkan Firebase Authentication untuk login Google.");
-}
+function welcome(){A.innerHTML=`<div class="scr wel"><div style="font-size:56px">🌿</div><h1>Selamat datang!</h1><p style="color:var(--mu)">Buat namamu sendiri dulu ya</p><div class="f"><input id="wn" placeholder="Nama kamu" maxlength="24"><input id="wu" placeholder="@username unik" maxlength="20" autocapitalize="none"><textarea id="wb" placeholder="Info singkat, misal: Hi!"></textarea><div class="err" id="er"></div><button class="btn" data-a="start">Mulai</button></div></div>`}
+function start(){
+ const n=document.getElementById("wn").value.trim(),u=document.getElementById("wu").value.trim().replace(/^@/,"").toLowerCase(),b=document.getElementById("wb").value.trim()||"Hi!",er=document.getElementById("er");
+ if(!n){er.textContent="⚠️ Peringatan: nama wajib diisi, kamu belum bisa masuk.";return}
+ if(!/^[a-z0-9_.]{3,20}$/.test(u)){er.textContent="⚠️ Peringatan: isi @username dulu (3-20 huruf/angka/_).";return}
+ Object.assign(S.me,{name:n,user:u,bio:b,done:true});save();V={s:"list",i:0};draw()}
 
-function login(){
- const value=document.getElementById("identity").value.trim();
+function list(){
+ let h=`<div class="scr"><div class="top"><div data-a="go" data-v="me">${av(S.me)}</div><div class="h1"></div><button class="ib" data-a="add">🔍</button></div>
+ <div class="tabs"><span class="pill on">Pesan</span><span class="pill">Komunitas</span><span class="pill">Mengikuti</span></div>
+ <div class="sc"><div data-a="tip" data-v="Dilihat"><button class="ib">👁</button>Dilihat</div><div data-a="tip" data-v="Suka"><button class="ib">🤍</button>Suka</div><div data-a="tip" data-v="Pengikut"><button class="ib">👥</button>Pengikut</div><div data-a="tip" data-v="Komentar"><button class="ib">💬</button>Komentar</div></div><div class="list">`;
+ if(!S.chats.length)h+=`<div class="empty"><div class="big">🍃</div><b>Belum ada chat</b><br>Tekan tombol + di bawah untuk mencari teman lewat @username</div>`;
+ S.chats.forEach((c,i)=>{const l=c.msgs[c.msgs.length-1];h+=`<div class="row" data-a="open" data-v="${i}">${av(c)}<div class="t"><b>${esc(c.name)}</b><small>${l?tick(l)+" "+esc(l.text):"Ketuk untuk mulai chat"}</small></div><span class="tm">${l?l.time:""}</span></div>`});
+ A.innerHTML=h+`</div>${nav()}</div>`}
 
- if(!value){
-  alert("Masukkan email atau nomor HP.");
-  return;
- }
+const msgsHTML=c=>c.msgs.length?c.msgs.map(m=>`<div class="m ${m.me?"me":"th"}">${esc(m.text)}<i>${m.time}${tick(m)}</i></div>`).join(""):`<div class="hint">Belum ada pesan. Sapa @${esc(c.user)} 👋</div>`;
+function chat(){
+ const c=S.chats[V.i];
+ A.innerHTML=`<div class="scr"><div class="top"><button class="ib" data-a="go" data-v="list">‹</button><div class="row" style="flex:1;padding:0;border:0" data-a="prof">${av(c)}<div class="t"><b>${esc(c.name)}</b><small>@${esc(c.user)}</small></div></div></div><div class="msgs" id="ms">${msgsHTML(c)}</div><div class="bar"><input id="mi" placeholder="Tulis pesan..." autocomplete="off"><button class="btn" data-a="send">➤</button></div></div>`;
+ const ms=document.getElementById("ms");ms.scrollTop=ms.scrollHeight}
+function upd(c){
+ if(V.s=="chat"&&S.chats[V.i]===c){const ms=document.getElementById("ms");if(ms){ms.innerHTML=msgsHTML(c);ms.scrollTop=ms.scrollHeight}}
+ else if(V.s=="list")draw()}
+function send(){
+ const c=S.chats[V.i],inp=document.getElementById("mi"),t=inp.value.trim();if(!t)return;
+ const m={me:true,text:t,time:nowT(),read:false};c.msgs.push(m);inp.value="";save();upd(c);inp.focus();
+ setTimeout(()=>{m.read=true;save();upd(c)},1800);
+ setTimeout(()=>{const rp=RP[Math.floor(Math.random()*RP.length)];c.msgs.push({me:false,text:rp,time:nowT()});save();if(S.set.msg&&!(V.s=="chat"&&S.chats[V.i]===c))toast("💬 "+c.name+": "+rp);upd(c)},3200)}
 
- // Prototype saja. Belum melakukan autentikasi.
- loginPage.style.display="none";
- app.style.display="block";
-}
+function prof(p,me){
+ if(!me&&!p.seen){p.seen=1;p.viewers=(p.viewers||0)+1;save()}
+ A.innerHTML=`<div class="scr"><div class="top">${me?"":`<button class="ib" data-a="backchat">‹</button>`}<div class="h1">Profil</div>${me?`<button class="ib" data-a="tip" data-v="Notifikasi">🔔</button><button class="ib" data-a="setts">⚙️</button>`:""}</div><div class="list">
+ <div class="pc"><div class="pr"><div class="aw">${av(p)}<span class="bd">+</span></div><div><h2>${esc(p.name)}</h2><div class="uid">@${esc(p.user)} ⧉</div></div>${me?`<button class="gl" data-a="edit">Edit profil</button>`:""}</div><div class="bio">${esc(p.bio||"")}</div>
+ <div class="st"><div><b>${p.following||0}</b><span>Mengikuti</span></div><div><b>${p.followers||0}</b><span>Pengikut</span></div><div><b>${p.viewers||0}</b><span>Viewers</span></div></div></div>
+ ${me?"":`<button class="btn" data-a="fol">${p.followed?"Mengikuti ✓":"Ikuti"}</button> <button class="btn g" data-a="backchat">Kirim pesan</button>`}
+ </div>${me?nav():""}</div>`}
+function fol(){const p=S.chats[V.i];p.followed=!p.followed;p.followers=Math.max(0,(p.followers||0)+(p.followed?1:-1));S.me.following=S.chats.filter(c=>c.followed).length;save();draw();
+ if(p.followed&&!p.fb)setTimeout(()=>{if(!p.followed||p.fb)return;p.fb=1;S.me.followers=(S.me.followers||0)+1;save();if(S.set.fol)toast("👥 @"+p.user+" mengikutimu balik");if(V.s=="me")draw()},2500)}
+function photo(inp){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(256/Math.max(im.width,im.height),1);c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.me.avatar=c.toDataURL("image/jpeg",.8);save();const pv=document.getElementById("pv");if(pv){pv.style.backgroundImage=`url(${S.me.avatar})`;pv.textContent=""}else draw()};im.src=URL.createObjectURL(f)}
 
-function logout(){
- app.style.display="none";
- loginPage.style.display="flex";
-}
+function modal(h){const d=document.createElement("div");d.className="mod";d.innerHTML=`<div>${h}</div>`;A.appendChild(d);return d}
+const tip=t=>modal(`<h3>${t}</h3><p style="color:var(--mu);margin-top:8px">Belum ada apa-apa di sini.</p>`);
+function edit(){
+ const d=modal(`<h3>Edit profil</h3><div style="text-align:center;margin-top:14px"><div class="av" id="pv" style="width:84px;height:84px;margin:0 auto 10px;font-size:34px;${S.me.avatar?`background-image:url(${S.me.avatar})`:""}">${S.me.avatar?"":esc((S.me.name||"?")[0].toUpperCase())}</div><button class="gl" data-a="photo">Ganti foto</button><input id="ph" type="file" accept="image/*" hidden></div><div class="f"><label class="lb">Nama</label><input id="en" value="${esc(S.me.name)}" maxlength="24" placeholder="Nama"><label class="lb">Bio</label><textarea id="eb" placeholder="Bio">${esc(S.me.bio)}</textarea><button class="btn" id="es">Simpan</button></div>`);
+ d.querySelector("#es").onclick=()=>{const n=d.querySelector("#en");if(!n.value.trim()){n.placeholder="⚠️ Nama wajib diisi!";n.style.borderColor="#ff8a80";return}S.me.name=n.value.trim();S.me.bio=d.querySelector("#eb").value.trim();save();draw()}}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;A.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function setts(){
+ const d=modal("");
+ const r=()=>{const s=S.set,T=[["putih","Putih","#fff","#111"],["hitam","Hitam","#000","#fff"],["hijau","Hijau","#2f6b1f","#fff"],["biru","Biru","#1e5bb8","#fff"]];
+  d.firstChild.innerHTML=`<h3>Pengaturan</h3><div class="sr"><span>Notif pesan</span><button class="tg ${s.msg?"on":""}" data-k="msg">${s.msg?"Aktif":"Nonaktif"}</button></div><div class="sr"><span>Notif pengikut</span><button class="tg ${s.fol?"on":""}" data-k="fol">${s.fol?"Aktif":"Nonaktif"}</button></div><div style="margin-top:16px">Warna latar</div><div class="th">${T.map(x=>`<button class="${s.th==x[0]?"on":""}" data-t="${x[0]}" style="background:${x[2]};color:${x[3]}">${x[1]}</button>`).join("")}</div><button class="btn" data-a="close" style="width:100%">Selesai</button>`};
+ r();
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-k],[data-t]");if(!b)return;if(b.dataset.k)S.set[b.dataset.k]=!S.set[b.dataset.k];if(b.dataset.t){S.set.th=b.dataset.t;document.documentElement.dataset.th=b.dataset.t}save();r()})}
+function addF(){
+ const d=modal(`<h3>Cari teman</h3><p style="color:var(--mu);font-size:13px;margin-top:4px">Masukkan @username temanmu</p><div class="f"><input id="au" placeholder="@username" autocapitalize="none"><div class="err" id="ae"></div><button class="btn" id="ab">Cari</button></div>`);
+ d.querySelector("#ab").onclick=()=>{
+  const u=d.querySelector("#au").value.trim().replace(/^@/,"").toLowerCase(),e=d.querySelector("#ae");
+  if(!u){e.textContent="⚠️ Isi username dulu.";return}
+  if(u==S.me.user){e.textContent="Itu akunmu sendiri.";return}
+  let x=S.chats.findIndex(c=>c.user==u);
+  if(x<0){const q=DIR[u];if(!q){e.textContent="⚠️ Username @"+u+" tidak terdeteksi. Pastikan ejaannya benar ya.";return}
+   S.chats.push({user:u,name:q[0],bio:q[1],avatar:"",followers:0,following:0,viewers:0,msgs:[]});x=S.chats.length-1;save()}
+  V={s:"chat",i:x};draw()}}
 
-function openChat(name,letter){
- document.getElementById("layout").classList.add("open");
- document.getElementById("chatName").textContent=name;
- document.getElementById("chatAvatar").textContent=letter;
- document.getElementById("welcome").style.display="none";
- document.getElementById("messages").style.display="flex";
- document.getElementById("messages").innerHTML="";
-}
-
-function backChat(){
- document.getElementById("layout").classList.remove("open");
-}
-
-function sendMessage(){
- const input=document.getElementById("message");
- const text=input.value.trim();
- if(!text)return;
-
- const bubble=document.createElement("div");
- bubble.className="bubble mine";
- bubble.textContent=text;
-
- document.getElementById("messages").appendChild(bubble);
- input.value="";
-
- const messages=document.getElementById("messages");
- messages.scrollTop=messages.scrollHeight;
-}
-</script>
-</body>
-</html>
+A.addEventListener("click",e=>{
+ if(e.target.classList.contains("mod")){e.target.remove();return}
+ const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a=="go"){V={s:v,i:0};draw()}
+ else if(a=="open"){V={s:"chat",i:+v};draw()}
+ else if(a=="prof"){V.s="prof";draw()}
+ else if(a=="backchat"){V.s="chat";draw()}
+ else if(a=="add")addF();else if(a=="send")send();else if(a=="fol")fol();else if(a=="edit")edit();
+ else if(a=="photo")document.getElementById("ph").click();else if(a=="tip")tip(v);else if(a=="start")start();else if(a=="setts")setts();else if(a=="close")t.closest(".mod").remove()});
+A.addEventListener("change",e=>{if(e.target.id=="ph")photo(e.target)});
+A.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mi")send()});
+draw();
+</script></body></html>
