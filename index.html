@@ -1,88 +1,289 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <title>Fhadzzk</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body {
-      margin: 0;
-      font-family: sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
-    }
-    .navbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: white;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .logo {
-      font-size: 24px;
-      font-weight: bold;
-      color: #16a34a;
-      text-decoration: none;
-    }
-    .btn-green {
-      padding: 10px 18px;
-      background: #0f7b5a;
-      color: white;
-      font-weight: bold;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .hamburger {
-      font-size: 32px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #0f172a;
-    }
-    .menu {
-      display: none;
-      flex-direction: column;
-      background: white;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .menu a {
-      padding: 14px 20px;
-      color: #0f172a;
-      text-decoration: none;
-      border-top: 1px solid #f1f5f9;
-    }
-    .menu.show {
-      display: flex;
-    }
-    .content {
-      text-align: center;
-      padding: 40px 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueTalk</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f0f2f5;color:#111b21
+}
+button,input{font:inherit}
+button{cursor:pointer}
+#loading{
+ position:fixed;inset:0;background:#075e48;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;color:white;z-index:10
+}
+.logo{font-size:34px;font-weight:bold}
+.loader{
+ width:38px;height:38px;border:4px solid #ffffff55;
+ border-top-color:white;border-radius:50%;
+ animation:spin .8s linear infinite;margin-top:30px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#login{
+ display:none;min-height:100vh;
+ align-items:center;justify-content:center;padding:20px
+}
+.login-card{
+ background:white;width:100%;max-width:390px;
+ padding:30px 24px;border-radius:15px;
+ box-shadow:0 5px 25px #00000010;text-align:center
+}
+.login-card h1{color:#087c5b}
+.login-card p{color:#667781}
+.field{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #ddd;border-radius:9px;outline:none
+}
+.main-btn{
+ width:100%;padding:14px;border:0;
+ border-radius:9px;background:#087c5b;
+ color:white;font-weight:bold;margin-top:10px
+}
+.google{
+ background:white;color:#222;
+ border:1px solid #ddd
+}
+#app{display:none;height:100dvh}
+.layout{display:flex;height:100%}
+.sidebar{
+ width:360px;background:white;
+ border-right:1px solid #ddd;display:flex;
+ flex-direction:column
+}
+.top{
+ padding:18px;background:#087c5b;
+ color:white;display:flex;
+ justify-content:space-between;align-items:center
+}
+.top h2{margin:0}
+.search{padding:12px}
+.search input{
+ width:100%;padding:12px;
+ border:0;background:#f0f2f5;border-radius:9px
+}
+.contact{
+ display:flex;align-items:center;
+ padding:14px;gap:12px;border-bottom:1px solid #eee;
+ cursor:pointer
+}
+.contact:hover{background:#f4f6f6}
+.avatar{
+ width:46px;height:46px;border-radius:50%;
+ background:#d8eee6;display:flex;
+ justify-content:center;align-items:center;
+ color:#087c5b;font-weight:bold;font-size:18px;
+ flex-shrink:0
+}
+.info{flex:1;min-width:0}
+.info b{display:block}
+.info small{color:#667781}
+.chat{
+ flex:1;display:flex;flex-direction:column;
+ background:#efeae2;min-width:0
+}
+.chat-header{
+ background:#f7f7f7;padding:13px;
+ display:flex;align-items:center;gap:12px
+}
+.messages{
+ flex:1;overflow-y:auto;padding:18px;
+ display:flex;flex-direction:column;gap:12px
+}
+.bubble{
+ padding:10px 13px;border-radius:10px;
+ max-width:80%;background:white;
+ align-self:flex-start;overflow-wrap:anywhere
+}
+.mine{background:#d9fdd3;align-self:flex-end}
+.send{
+ display:flex;gap:8px;padding:12px;
+ background:#f7f7f7
+}
+.send input{
+ flex:1;min-width:0;border:0;
+ padding:13px;border-radius:25px;outline:none
+}
+.send button{
+ border:0;background:#087c5b;color:white;
+ width:48px;border-radius:50%
+}
+.welcome{
+ flex:1;display:flex;align-items:center;
+ justify-content:center;text-align:center;
+ flex-direction:column;color:#667781;padding:20px
+}
+.welcome h1{color:#087c5b}
+#mobileBack{display:none}
+@media(max-width:650px){
+ .sidebar{width:100%}
+ .chat{display:none;width:100%}
+ .layout.open .sidebar{display:none}
+ .layout.open .chat{display:flex}
+ #mobileBack{display:block}
+}
+</style>
 </head>
 <body>
-  <div class="navbar">
-    <a class="logo" href="#">BlueTalk</a>
-    <button class="btn-green">All Tools</button>
-    <button class="hamburger" onclick="toggleMenu()">☰</button>
+
+<div id="loading">
+ <div class="logo">BlueTalk</div>
+ <p>Connecting people...</p>
+ <div class="loader"></div>
+</div>
+
+<section id="login">
+ <div class="login-card">
+  <div class="logo">BlueTalk</div>
+  <p>Connect with everyone.</p>
+
+  <button class="main-btn google" onclick="googleLogin()">
+   🌐 Continue with Google
+  </button>
+
+  <p>Or continue with Email / Phone</p>
+
+  <input class="field" id="identity"
+   placeholder="Email or phone number">
+
+  <button class="main-btn" onclick="login()">
+   Continue
+  </button>
+
+  <p style="font-size:12px">
+   By continuing, you agree to our Terms and Privacy Policy.
+  </p>
+ </div>
+</section>
+
+<section id="app">
+ <div class="layout" id="layout">
+
+  <div class="sidebar">
+   <div class="top">
+    <h2>BlueTalk</h2>
+    <button onclick="logout()"
+     style="background:none;border:0;color:white">
+     Logout
+    </button>
+   </div>
+
+   <div class="search">
+    <input placeholder="Search chats...">
+   </div>
+
+   <div class="contact" onclick="openChat('Alex','A')">
+    <div class="avatar">A</div>
+    <div class="info">
+     <b>Alex</b><small>Hey! How are you?</small>
+    </div>
+   </div>
+
+   <div class="contact" onclick="openChat('Friends','F')">
+    <div class="avatar">F</div>
+    <div class="info">
+     <b>Friends</b><small>Welcome to BlueTalk!</small>
+    </div>
+   </div>
+
+   <div class="contact" onclick="openChat('Support','S')">
+    <div class="avatar">S</div>
+    <div class="info">
+     <b>Support</b><small>How can we help?</small>
+    </div>
+   </div>
   </div>
 
-  <div class="menu" id="menu">
-    <a href="#">Beranda</a>
-    <a href="#">Tentang</a>
-    <a href="#">Kontak</a>
+  <div class="chat">
+   <div class="chat-header">
+    <button id="mobileBack" onclick="backChat()">←</button>
+    <div class="avatar" id="chatAvatar">?</div>
+    <b id="chatName">BlueTalk</b>
+   </div>
+
+   <div class="welcome" id="welcome">
+    <h1>BlueTalk</h1>
+    <p>Select a conversation to start chatting.</p>
+   </div>
+
+   <div class="messages" id="messages"
+    style="display:none"></div>
+
+   <div class="send">
+    <input id="message" placeholder="Type a message..."
+     onkeydown="if(event.key==='Enter')sendMessage()">
+    <button onclick="sendMessage()">➤</button>
+   </div>
   </div>
 
-  <div class="content">
-    <h1>Welcome</h1>
-    <p>Ini website pertamaku!</p>
-  </div>
+ </div>
+</section>
 
-  <script>
-    function toggleMenu() {
-      document.getElementById("menu").classList.toggle("show");
-    }
-  </script>
+<script>
+const loading=document.getElementById("loading");
+const loginPage=document.getElementById("login");
+const app=document.getElementById("app");
+
+setTimeout(()=>{
+ loading.style.display="none";
+ loginPage.style.display="flex";
+},1800);
+
+function googleLogin(){
+ alert("Google OAuth belum dikonfigurasi. Hubungkan Firebase Authentication untuk login Google.");
+}
+
+function login(){
+ const value=document.getElementById("identity").value.trim();
+
+ if(!value){
+  alert("Masukkan email atau nomor HP.");
+  return;
+ }
+
+ // Prototype saja. Belum melakukan autentikasi.
+ loginPage.style.display="none";
+ app.style.display="block";
+}
+
+function logout(){
+ app.style.display="none";
+ loginPage.style.display="flex";
+}
+
+function openChat(name,letter){
+ document.getElementById("layout").classList.add("open");
+ document.getElementById("chatName").textContent=name;
+ document.getElementById("chatAvatar").textContent=letter;
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("messages").style.display="flex";
+ document.getElementById("messages").innerHTML="";
+}
+
+function backChat(){
+ document.getElementById("layout").classList.remove("open");
+}
+
+function sendMessage(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+
+ const bubble=document.createElement("div");
+ bubble.className="bubble mine";
+ bubble.textContent=text;
+
+ document.getElementById("messages").appendChild(bubble);
+ input.value="";
+
+ const messages=document.getElementById("messages");
+ messages.scrollTop=messages.scrollHeight;
+}
+</script>
 </body>
 </html>
