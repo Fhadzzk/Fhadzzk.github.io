@@ -60,6 +60,7 @@ input,textarea{font-size:16px;color:var(--tx)}
 .th{display:flex;gap:8px;margin:12px 0 18px}.th button{flex:1;height:46px;border-radius:14px;border:2px solid rgba(128,128,128,.4);font-weight:600;cursor:pointer;font-size:13px}.th button.on{border-color:var(--li);box-shadow:0 0 0 2px var(--li)}
 .gl{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:var(--tx);border-radius:20px;padding:10px 14px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);flex:none;white-space:nowrap}
 .lb{font-size:13px;color:var(--mu);margin:0 0 -6px 6px}
+.ts{display:flex;flex:1;justify-content:space-around;text-align:center}.ts b{display:block;font-size:19px}.ts span{font-size:12px;color:var(--mu)}
 .pr>div:nth-child(2){flex:1;min-width:0}.pc h2{font-size:20px;overflow-wrap:anywhere}
 html[data-th=putih] .gl{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18);box-shadow:none}
 .toast{position:absolute;top:12px;left:16px;right:16px;z-index:9;background:var(--li);color:#142006;padding:13px 16px;border-radius:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -98,9 +99,9 @@ function start(){
  Object.assign(S.me,{name:n,user:u,bio:b,done:true});save();V={s:"list",i:0};draw()}
 
 function list(){
- let h=`<div class="scr"><div class="top"><div data-a="go" data-v="me">${av(S.me)}</div><div class="h1"></div><button class="ib" data-a="add">🔍</button></div>
- <div class="tabs"><span class="pill on">Pesan</span><span class="pill">Komunitas</span><span class="pill">Mengikuti</span></div>
- <div class="sc"><div data-a="tip" data-v="Dilihat"><button class="ib">👁</button>Dilihat</div><div data-a="tip" data-v="Suka"><button class="ib">🤍</button>Suka</div><div data-a="tip" data-v="Pengikut"><button class="ib">👥</button>Pengikut</div><div data-a="tip" data-v="Komentar"><button class="ib">💬</button>Komentar</div></div><div class="list">`;
+ let h=`<div class="scr"><div class="top"><div data-a="go" data-v="me">${av(S.me)}</div><div class="ts"><div><b>${S.me.viewers||0}</b><span>Dilihat</span></div><div><b>${S.me.followers||0}</b><span>Pengikut</span></div><div><b>${S.me.following||0}</b><span>Mengikuti</span></div></div><button class="ib" data-a="add">🔍</button></div>
+ <div class="tabs"><span class="pill on">Pesan</span></div>
+ <div class="list">`;
  if(!S.chats.length)h+=`<div class="empty"><div class="big">🍃</div><b>Belum ada chat</b><br>Tekan tombol + di bawah untuk mencari teman lewat @username</div>`;
  S.chats.forEach((c,i)=>{const l=c.msgs[c.msgs.length-1];h+=`<div class="row" data-a="open" data-v="${i}">${av(c)}<div class="t"><b>${esc(c.name)}</b><small>${l?tick(l)+" "+esc(l.text):"Ketuk untuk mulai chat"}</small></div><span class="tm">${l?l.time:""}</span></div>`});
  A.innerHTML=h+`</div>${nav()}</div>`}
@@ -117,17 +118,17 @@ function send(){
  const c=S.chats[V.i],inp=document.getElementById("mi"),t=inp.value.trim();if(!t)return;
  const m={me:true,text:t,time:nowT(),read:false};c.msgs.push(m);inp.value="";save();upd(c);inp.focus();
  setTimeout(()=>{m.read=true;save();upd(c)},1800);
- setTimeout(()=>{const rp=RP[Math.floor(Math.random()*RP.length)];c.msgs.push({me:false,text:rp,time:nowT()});save();if(S.set.msg&&!(V.s=="chat"&&S.chats[V.i]===c))toast("💬 "+c.name+": "+rp);upd(c)},3200)}
+ setTimeout(()=>{const rp=RP[Math.floor(Math.random()*RP.length)];c.msgs.push({me:false,text:rp,time:nowT()});if(!c.vw){c.vw=1;S.me.viewers=(S.me.viewers||0)+1}save();if(S.set.msg&&!(V.s=="chat"&&S.chats[V.i]===c))toast("💬 "+c.name+": "+rp);upd(c)},3200)}
 
 function prof(p,me){
  if(!me&&!p.seen){p.seen=1;p.viewers=(p.viewers||0)+1;save()}
  A.innerHTML=`<div class="scr"><div class="top">${me?"":`<button class="ib" data-a="backchat">‹</button>`}<div class="h1">Profil</div>${me?`<button class="ib" data-a="tip" data-v="Notifikasi">🔔</button><button class="ib" data-a="setts">⚙️</button>`:""}</div><div class="list">
  <div class="pc"><div class="pr"><div class="aw">${av(p)}<span class="bd">+</span></div><div><h2>${esc(p.name)}</h2><div class="uid">@${esc(p.user)} ⧉</div></div>${me?`<button class="gl" data-a="edit">Edit profil</button>`:""}</div><div class="bio">${esc(p.bio||"")}</div>
  <div class="st"><div><b>${p.following||0}</b><span>Mengikuti</span></div><div><b>${p.followers||0}</b><span>Pengikut</span></div><div><b>${p.viewers||0}</b><span>Viewers</span></div></div></div>
- ${me?"":`<button class="btn" data-a="fol">${p.followed?"Mengikuti ✓":"Ikuti"}</button> <button class="btn g" data-a="backchat">Kirim pesan</button>`}
+ ${me?"":`<button class="btn" data-a="fol">${p.followed?"Batal ikuti":"Ikuti"}</button> <button class="btn g" data-a="backchat">Kirim pesan</button>`}
  </div>${me?nav():""}</div>`}
 function fol(){const p=S.chats[V.i];p.followed=!p.followed;p.followers=Math.max(0,(p.followers||0)+(p.followed?1:-1));S.me.following=S.chats.filter(c=>c.followed).length;save();draw();
- if(p.followed&&!p.fb)setTimeout(()=>{if(!p.followed||p.fb)return;p.fb=1;S.me.followers=(S.me.followers||0)+1;save();if(S.set.fol)toast("👥 @"+p.user+" mengikutimu balik");if(V.s=="me")draw()},2500)}
+ if(p.followed&&!p.fb)setTimeout(()=>{if(!p.followed||p.fb)return;p.fb=1;S.me.followers=(S.me.followers||0)+1;S.me.viewers=(S.me.viewers||0)+1;save();if(S.set.fol)toast("👥 @"+p.user+" mengikutimu balik");if(V.s=="me")draw()},2500)}
 function photo(inp){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(256/Math.max(im.width,im.height),1);c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.me.avatar=c.toDataURL("image/jpeg",.8);save();const pv=document.getElementById("pv");if(pv){pv.style.backgroundImage=`url(${S.me.avatar})`;pv.textContent=""}else draw()};im.src=URL.createObjectURL(f)}
 
 function modal(h){const d=document.createElement("div");d.className="mod";d.innerHTML=`<div>${h}</div>`;A.appendChild(d);return d}
