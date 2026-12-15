@@ -166,4 +166,425 @@ A.addEventListener("click",e=>{
 A.addEventListener("change",e=>{if(e.target.id=="ph")photo(e.target)});
 A.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mi")send()});
 draw();
-</script></body></html>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, query, where,
+  onSnapshot, addDoc, updateDoc, arrayUnion, serverTimestamp,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// FIREBASE LUMÉ CHAT 2
+const firebaseConfig = {
+  apiKey: "AIzaSyCTvoTWFcfl6-NJi6IuEtrTY27cXiDxEzw",
+  authDomain: "lumechat-2f9fc.firebaseapp.com",
+  projectId: "lumechat-2f9fc",
+  storageBucket: "lumechat-2f9fc.firebasestorage.app",
+  messagingSenderId: "850392184583",
+  appId: "1:850392184583:web:16fcab19bf720c370cf7a2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const A = document.getElementById("app");
+
+let me = null;
+let myProfile = null;
+let chats = [];
+let activeChat = null;
+let stopChats = null;
+let stopMessages = null;
+let messages = [];
+let authMode = "register";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+);
+
+const time = t => {
+  if (!t) return "";
+  const d = t.toDate ? t.toDate() : new Date(t);
+  return d.getHours() + ":" + String(d.getMinutes()).padStart(2,"0");
+};
+
+function showError(id, message) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = message;
+}
+
+function welcome() {
+  A.innerHTML = `
+  <div class="scr wel">
+    <div style="font-size:56px">🌿</div>
+    <h1>Lumé Chat 2</h1>
+    <p style="color:var(--mu)">Chat bersama teman secara realtime</p>
+    <div class="f">
+      ${authMode === "register" ? `
+        <input id="name" placeholder="Nama kamu" maxlength="24">
+        <input id="username" placeholder="@username unik" maxlength="20">
+      ` : ""}
+      <input id="email" type="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password (minimal 6 karakter)">
+      <div class="err" id="authError"></div>
+      <button class="btn" id="authButton">
+        ${authMode === "register" ? "Daftar akun" : "Masuk"}
+      </button>
+      <button class="btn g" id="switchAuth">
+        ${authMode === "register" ? "Sudah punya akun? Login" : "Belum punya akun? Daftar"}
+      </button>
+    </div>
+  </div>`;
+
+  document.getElementById("authButton").onclick = authenticate;
+  document.getElementById("switchAuth").onclick = () => {
+    authMode = authMode === "register" ? "login" : "register";
+    welcome();
+  };
+}
+
+async function authenticate() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const button = document.getElementById("authButton");
+
+  if (!email || !password) {
+    showError("authError","Isi email dan password terlebih dahulu.");
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    if (authMode === "register") {
+      const name = document.getElementById("name").value.trim();
+      const username = document.getElementById("username").value
+        .trim().replace(/^@/,"").toLowerCase();
+
+      if (!name) throw Error("Nama wajib diisi.");
+      if (!/^[a-z0-9_.]{3,20}$/.test(username))
+        throw Error("Username harus 3-20 karakter: huruf, angka, titik, atau underscore.");
+
+      const usernameRef = doc(db,"usernames",username);
+      if ((await getDoc(usernameRef)).exists())
+        throw Error("Username sudah dipakai. Coba username lain.");
+
+      const credential = await createUserWithEmailAndPassword(auth,email,password);
+      const uid = credential.user.uid;
+
+      await setDoc(usernameRef,{uid});
+      await setDoc(doc(db,"users",uid),{
+        name,
+        username,
+        usernameLower: username,
+        bio: "Hi!",
+        createdAt: serverTimestamp()
+      });
+    } else {
+      await signInWithEmailAndPassword(auth,email,password);
+    }
+  } catch (e) {
+    showError("authError", e.message || "Terjadi kesalahan.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function avatar(profile) {
+  const initial = esc((profile?.name || "?").charAt(0).toUpperCase());
+  return `<div class="av">${initial}</div>`;
+}
+
+function renderList() {
+  A.innerHTML = `
+  <div class="scr">
+    <div class="top">
+      ${avatar(myProfile)}
+      <div class="t">
+        <b>${esc(myProfile.name)}</b>
+        <small>@${esc(myProfile.username)}</small>
+      </div>
+      <button class="ib" id="addFriend">＋</button>
+      <button class="ib" id="myProfile">👤</button>
+    </div>
+    <div class="tabs"><span class="pill on">Pesan</span></div>
+    <div class="list" id="chatList">
+      ${chats.length ? "" : `
+        <div class="empty">
+          <div class="big">🍃</div>
+          <b>Belum ada chat</b><br>
+          Tekan + untuk mencari teman lewat @username.
+        </div>`}
+    </div>
+  </div>`;
+
+  const list = document.getElementById("chatList");
+  chats.forEach(c => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      ${avatar(c.peer)}
+      <div class="t">
+        <b>${esc(c.peer?.name || "Pengguna")}</b>
+        <small>${esc(c.lastMessage || "Mulai percakapan")}</small>
+      </div>
+      <span class="tm">${time(c.updatedAt)}</span>`;
+    row.onclick = () => openChat(c);
+    list.appendChild(row);
+  });
+
+  document.getElementById("addFriend").onclick = addFriend;
+  document.getElementById("myProfile").onclick = showProfile;
+}
+
+function listenChats() {
+  if (stopChats) stopChats();
+
+  const q = query(
+    collection(db,"chats"),
+    where("participants","array-contains",me.uid)
+  );
+
+  stopChats = onSnapshot(q, async snapshot => {
+    const result = await Promise.all(snapshot.docs.map(async item => {
+      const data = item.data();
+      const otherUid = data.participants.find(uid => uid !== me.uid);
+      const other = await getDoc(doc(db,"users",otherUid));
+      return {
+        id:item.id,
+        ...data,
+        peer:other.exists() ? other.data() : {name:"Pengguna"}
+      };
+    }));
+
+    chats = result.sort((a,b) =>
+      (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)
+    );
+
+    if (!activeChat) renderList();
+  }, error => alert("Gagal memuat chat: " + error.message));
+}
+
+async function addFriend() {
+  const username = prompt("Masukkan username teman (tanpa @):");
+  if (!username) return;
+
+  const clean = username.trim().replace(/^@/,"").toLowerCase();
+  if (clean === myProfile.username) {
+    alert("Itu username akunmu sendiri.");
+    return;
+  }
+
+  try {
+    const usernameDoc = await getDoc(doc(db,"usernames",clean));
+    if (!usernameDoc.exists()) {
+      alert("Username tidak ditemukan.");
+      return;
+    }
+
+    const otherUid = usernameDoc.data().uid;
+    const otherDoc = await getDoc(doc(db,"users",otherUid));
+    if (!otherDoc.exists()) {
+      alert("Profil pengguna tidak ditemukan.");
+      return;
+    }
+
+    const participants = [me.uid,otherUid].sort();
+    const chatId = participants.join("_");
+    const chatRef = doc(db,"chats",chatId);
+    const existing = await getDoc(chatRef);
+
+    if (!existing.exists()) {
+      await setDoc(chatRef,{
+        participants,
+        lastMessage:"",
+        updatedAt:serverTimestamp()
+      });
+    }
+
+    const found = chats.find(c => c.id === chatId);
+    openChat(found || {
+      id:chatId,
+      peer:otherDoc.data(),
+      participants
+    });
+  } catch(e) {
+    alert("Tidak bisa membuka chat: " + e.message);
+  }
+}
+
+function openChat(c) {
+  activeChat = c;
+  if (stopMessages) stopMessages();
+
+  A.innerHTML = `
+  <div class="scr">
+    <div class="top">
+      <button class="ib" id="back">‹</button>
+      ${avatar(c.peer)}
+      <div class="t">
+        <b>${esc(c.peer?.name || "Pengguna")}</b>
+        <small>@${esc(c.peer?.username || "")}</small>
+      </div>
+    </div>
+    <div class="msgs" id="messages"></div>
+    <div class="bar">
+      <input id="messageInput" placeholder="Tulis pesan..." autocomplete="off">
+      <button class="btn" id="sendMessage">➤</button>
+    </div>
+  </div>`;
+
+  document.getElementById("back").onclick = () => {
+    activeChat = null;
+    if (stopMessages) stopMessages();
+    stopMessages = null;
+    renderList();
+  };
+
+  document.getElementById("sendMessage").onclick = sendMessage;
+  document.getElementById("messageInput").onkeydown = e => {
+    if (e.key === "Enter") sendMessage();
+  };
+
+  const q = query(
+    collection(db,"chats",c.id,"messages"),
+    orderBy("createdAt","asc")
+  );
+
+  stopMessages = onSnapshot(q, snapshot => {
+    messages = snapshot.docs.map(d => ({id:d.id,...d.data()}));
+    renderMessages();
+    markRead();
+  }, error => alert("Gagal memuat pesan: " + error.message));
+}
+
+function renderMessages() {
+  const box = document.getElementById("messages");
+  if (!box) return;
+
+  box.innerHTML = messages.map(m => {
+    const mine = m.senderId === me.uid;
+    const read = (m.readBy || []).some(uid => uid !== me.uid);
+    return `
+      <div class="m ${mine ? "me" : "th"}">
+        ${esc(m.text)}
+        <i>${time(m.createdAt)} ${mine ? `<span class="tk ${read ? "b":"w"}">✓✓</span>` : ""}</i>
+      </div>`;
+  }).join("");
+
+  if (!messages.length) box.innerHTML =
+    '<div class="hint">Mulai percakapan 👋</div>';
+
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
+  if (!text || !activeChat) return;
+  if (text.length > 4000) {
+    alert("Pesan maksimal 4000 karakter.");
+    return;
+  }
+
+  input.value = "";
+
+  try {
+    await addDoc(collection(db,"chats",activeChat.id,"messages"),{
+      senderId:me.uid,
+      text,
+      readBy:[me.uid],
+      createdAt:serverTimestamp()
+    });
+
+    await updateDoc(doc(db,"chats",activeChat.id),{
+      lastMessage:text,
+      updatedAt:serverTimestamp()
+    });
+  } catch(e) {
+    input.value = text;
+    alert("Pesan gagal dikirim: " + e.message);
+  }
+}
+
+async function markRead() {
+  if (!activeChat) return;
+  const unread = messages.filter(m =>
+    m.senderId !== me.uid && !(m.readBy || []).includes(me.uid)
+  );
+
+  for (const m of unread) {
+    try {
+      await updateDoc(
+        doc(db,"chats",activeChat.id,"messages",m.id),
+        {readBy:arrayUnion(me.uid)}
+      );
+    } catch(e) {
+      console.error("Status baca gagal diperbarui",e);
+    }
+  }
+}
+
+function showProfile() {
+  A.innerHTML = `
+  <div class="scr">
+    <div class="top">
+      <button class="ib" id="backProfile">‹</button>
+      <div class="h1">Profil</div>
+    </div>
+    <div class="pc">
+      <div class="pr">
+        ${avatar(myProfile)}
+        <div>
+          <h2>${esc(myProfile.name)}</h2>
+          <div class="uid">@${esc(myProfile.username)}</div>
+        </div>
+      </div>
+      <div class="bio">${esc(myProfile.bio || "")}</div>
+    </div>
+    <button class="btn g" id="logout">Keluar dari akun</button>
+  </div>`;
+
+  document.getElementById("backProfile").onclick = renderList;
+  document.getElementById("logout").onclick = async () => {
+    if (confirm("Yakin ingin keluar?")) {
+      if (stopChats) stopChats();
+      if (stopMessages) stopMessages();
+      await signOut(auth);
+    }
+  };
+}
+
+onAuthStateChanged(auth, async user => {
+  me = user;
+
+  if (!user) {
+    myProfile = null;
+    chats = [];
+    activeChat = null;
+    welcome();
+    return;
+  }
+
+  try {
+    const profile = await getDoc(doc(db,"users",user.uid));
+
+    if (!profile.exists()) {
+      alert("Profil akun tidak ditemukan. Hubungi pemilik aplikasi.");
+      await signOut(auth);
+      return;
+    }
+
+    myProfile = profile.data();
+    listenChats();
+  } catch(e) {
+    alert("Gagal memuat profil: " + e.message);
+  }
+});
+<script>
+</body>
+</html>
