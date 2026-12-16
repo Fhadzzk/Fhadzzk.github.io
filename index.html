@@ -1,61 +1,231 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lumé Chat 3</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060d07">
+<title>Lumé Chat 2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#eef3ff;--muted:#9aa9c5;--accent:#8b7cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2450,#0b1020 55%);font:15px system-ui;color:var(--text);min-height:100vh;display:grid;place-items:center;padding:18px}
-.app{width:min(920px,100%);height:min(760px,94vh);background:#0e1629eF;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;box-shadow:0 24px 80px #0008}
-aside{width:260px;padding:22px;border-right:1px solid var(--line);background:#111a30}
-.logo{font-size:23px;font-weight:800;letter-spacing:.3px}.logo span{color:#a99fff}.sub{color:var(--muted);font-size:12px;margin-top:4px}
-.profile{margin-top:28px;padding:14px;background:#1a2540;border-radius:14px}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#9c8cff,#56d6c8);display:grid;place-items:center;color:#10152a;font-weight:900}
-.row{display:flex;align-items:center;gap:10px}.name{font-weight:700}.small{font-size:12px;color:var(--muted)}
-main{flex:1;display:flex;flex-direction:column;min-width:0}.top{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chat{padding:22px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.bubble{max-width:78%;padding:12px 15px;border-radius:16px;background:#1b2947;line-height:1.5;white-space:pre-wrap}.mine{align-self:flex-end;background:#5148a5}.hint{color:var(--muted);font-size:13px;text-align:center;margin:auto}
-.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0a1223;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);outline:none}button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;padding:0 18px;cursor:pointer}button:hover{filter:brightness(1.12)}
-.auth{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:20px}.auth h1{margin:0 0 6px}.auth p{color:var(--muted);margin:0 0 22px}.auth input{width:100%;margin:7px 0 12px}.auth button{height:46px;width:100%;margin-top:6px}.switch{background:none;color:#b9b1ff;padding:12px 0 0;width:100%}.error{color:#ff9baf;font-size:13px;min-height:18px}
-@media(max-width:650px){.app{height:94vh}aside{display:none}.bubble{max-width:90%}}
-</style></head>
-<body>
-<section id="auth" class="auth">
- <div class="logo">Lumé <span>Chat 3</span></div><p>Ruang ngobrol sederhana bersama AI.</p>
- <h1 id="authTitle">Masuk</h1>
- <label class="small">Nama pengguna (saat daftar)</label><input id="username" placeholder="Contoh: Zenn" autocomplete="username">
- <label class="small">Email</label><input id="email" type="email" placeholder="nama@email.com" autocomplete="email">
- <label class="small">Password</label><input id="password" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
- <div class="error" id="error"></div><button id="submit">Masuk</button>
- <button class="switch" id="toggle">Belum punya akun? Daftar</button>
-</section>
-<section id="app" class="app" hidden>
- <aside><div class="logo">Lumé <span>Chat 3</span></div><div class="sub">YOUR SPACE TO TALK</div>
- <div class="profile row"><div class="avatar" id="avatar">L</div><div><div class="name" id="profileName">Pengguna</div><div class="small">Akun di perangkat ini</div></div></div>
- <p class="small" style="margin-top:24px">Percakapan</p><div class="small">✦ Chat dengan Lumé AI</div>
- </aside>
- <main><div class="top"><div><b>Lumé AI</b><div class="small">Asisten percakapan demo</div></div><button id="logout">Keluar</button></div>
- <div class="chat" id="chat"><div class="hint">Halo! Aku Lumé AI. Ada yang ingin kamu tanyakan?</div></div>
- <form class="composer" id="form"><input id="message" placeholder="Tulis pesan..." autocomplete="off"><button>Kirim</button></form>
- </main>
-</section>
+:root{color-scheme:dark;--tx:#f2f7ee;--mu:#9fb39a;--li:#d4f01f;--bl:#38a9ff;--cd:rgba(255,255,255,.08);--mb:#16260f}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{height:100%;color:var(--tx);background:#060d07}
+body{background:radial-gradient(120% 55% at 50% 0,#4a6b22 0,#16300f 45%,#060d07 100%) fixed}
+button,input,textarea{font:inherit}button{cursor:pointer}
+#app{max-width:480px;margin:auto;height:100%;height:100dvh;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:44px}
+.h1{font-size:22px;font-weight:700;flex:1}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--cd);border:1px solid rgba(255,255,255,.08);color:var(--tx);font-size:18px;display:grid;place-items:center;flex:none}
+.pill{padding:10px 18px;border-radius:22px;background:var(--cd);color:var(--mu);font-weight:600;font-size:14px}
+.pill.on{background:var(--li);color:#142006}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#6a9f2a,#1f4a1c);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none;background-size:cover;background-position:center;border:2px solid rgba(212,240,31,.55)}
+.list{flex:1;overflow:auto;padding-bottom:105px;min-height:0}
+.row{display:flex;gap:12px;align-items:center;padding:12px 10px;border-radius:18px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.row:active{background:var(--cd)}.row .t{flex:1;min-width:0}.row b{display:block}
+.row small{color:var(--mu);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:12px;color:var(--mu);flex:none}
+.empty{text-align:center;color:var(--mu);margin-top:70px;line-height:1.6;padding:0 20px}.empty .big{font-size:54px}
+.nav{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:40px;background:rgba(40,50,40,.88);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);z-index:2}
+.nav button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--tx);font-size:20px}
+.nav button.on{background:#fff;color:#111}.nav button.plus{background:var(--li);color:#142006;font-size:30px;font-weight:700}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0;min-height:0}
+.m{max-width:78%;padding:9px 12px;border-radius:18px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--li);color:#142006;border-bottom-right-radius:5px}
+.m.th{align-self:flex-start;background:var(--cd);border-bottom-left-radius:5px}
+.m i{display:block;font-style:normal;font-size:11px;text-align:right;margin-top:3px;opacity:.8}
+.tk{letter-spacing:-3px;font-weight:800;margin-left:3px}.tk.w{color:#fff;text-shadow:0 0 2px #333}.tk.b{color:#1478d4}
+.hint{text-align:center;color:var(--mu);font-size:13px;margin:auto}
+.bar{display:flex;gap:8px;padding:10px 0 4px}
+input,textarea{font-size:16px;color:var(--tx)}
+.bar input,.f input,.f textarea{flex:1;min-width:0;width:100%;background:var(--cd);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:13px 16px;outline:none}
+.f textarea{border-radius:18px;resize:none;height:90px}.f{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.btn{border:0;border-radius:24px;background:var(--li);color:#142006;font-weight:700;padding:13px 22px;font-size:15px}
+.btn.g{background:var(--cd);color:var(--tx)}
+.err{color:#ff8a80;font-size:14px;min-height:18px}
+.wel{justify-content:center;text-align:center}.wel h1{font-size:30px;margin-bottom:6px}
+.pc{padding:18px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+.pr{display:flex;align-items:center;gap:14px}.aw{position:relative;flex:none}.pc .av{width:84px;height:84px;font-size:34px;border:2px solid #fff}
+.bd{position:absolute;top:0;right:0;width:22px;height:22px;border-radius:50%;background:#2e9bff;color:#fff;font-weight:700;display:grid;place-items:center;border:2px solid #16300f;font-size:15px}
+.pc h2{font-size:20px;overflow-wrap:anywhere}.uid{color:var(--mu);font-size:13px;margin-top:4px}
+.bio{margin:16px 0 12px;color:#e3ecdd;overflow-wrap:anywhere}
+.st{display:flex;gap:10px}.st div{flex:1;text-align:center;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 4px}
+.st b{display:block;font-size:20px}.st span{font-size:12px;color:var(--mu)}
+.mod{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5}
+.mod>div{width:100%;max-height:88%;overflow:auto;background:var(--mb);border-radius:28px 28px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.1)}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.tg{border:0;border-radius:20px;padding:9px 16px;font-weight:700;background:var(--cd);color:var(--mu);font-size:14px}.tg.on{background:var(--li);color:#142006}
+.th{display:flex;gap:8px;margin:12px 0 18px}.th button{flex:1;height:46px;border-radius:14px;border:2px solid rgba(128,128,128,.4);font-weight:600;font-size:13px}.th button.on{border-color:var(--li);box-shadow:0 0 0 2px var(--li)}
+.gl{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:var(--tx);border-radius:20px;padding:10px 14px;font-weight:600;font-size:13px;white-space:nowrap}
+.lb{font-size:13px;color:var(--mu);margin:0 0 -6px 6px}
+.ts{display:flex;flex:1;justify-content:space-around;text-align:center}.ts b{display:block;font-size:19px}.ts span{font-size:12px;color:var(--mu)}
+.toast{position:absolute;top:12px;left:16px;right:16px;z-index:9;background:var(--li);color:#142006;padding:13px 16px;border-radius:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+html[data-th=hitam] body{background:radial-gradient(120% 55% at 50% 0,#2e2e2e 0,#111 45%,#000 100%) fixed}
+html[data-th=biru] body{background:radial-gradient(120% 55% at 50% 0,#2f6fd0 0,#12326a 45%,#061428 100%) fixed}
+html[data-th=putih]{color-scheme:light;--tx:#14201a;--mu:#5b6b60;--cd:rgba(0,0,0,.07);--mb:#fff;background:#f3f6f1}
+html[data-th=putih] body{background:#f3f6f1}
+html[data-th=putih] .nav{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.1)}
+html[data-th=putih] .nav button{color:#14201a;background:rgba(0,0,0,.07)}
+html[data-th=putih] .nav button.on{background:#14201a;color:#fff}
+html[data-th=putih] .nav button.plus{background:var(--li)}
+html[data-th=putih] .pc{background:#fff;border-color:rgba(0,0,0,.1)}
+html[data-th=putih] .st div{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
+html[data-th=putih] .bd{border-color:#fff}html[data-th=putih] .bio{color:#14201a}
+html[data-th=putih] .ib,html[data-th=putih] .bar input,html[data-th=putih] .f input,html[data-th=putih] .f textarea{border-color:rgba(0,0,0,.15);color:var(--tx)}
+html[data-th=putih] .m.th{background:#e6ece3}
+html[data-th=putih] .gl{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18);box-shadow:none;color:var(--tx)}
+</style>
+</head>
+<body><div id="app"></div>
 <script>
-const $=id=>document.getElementById(id);let registering=false,user=null;
-function getUsers(){try{return JSON.parse(localStorage.getItem('lume_users')||'{}')}catch{return {}}}
-function showError(s){$('error').textContent=s}
-function renderAuth(){ $('auth').hidden=false;$('app').hidden=true;$('authTitle').textContent=registering?'Daftar akun':'Masuk';$('username').style.display=registering?'block':'none';$('submit').textContent=registering?'Buat akun':'Masuk';$('toggle').textContent=registering?'Sudah punya akun? Login':'Belum punya akun? Daftar';showError('')}
-$('toggle').onclick=()=>{registering=!registering;renderAuth()};
-$('submit').onclick=()=>{
- const email=$('email').value.trim().toLowerCase(),pass=$('password').value,name=$('username').value.trim();
- if(!email||!pass){showError('Isi email dan password dulu.');return}
- if(registering){if(!name){showError('Isi nama pengguna.');return}if(pass.length<6){showError('Password minimal 6 karakter.');return}
- let users=getUsers();if(users[email]){showError('Email sudah terdaftar. Silakan login.');return}
- users[email]={name,pass};localStorage.setItem('lume_users',JSON.stringify(users));showError('Akun berhasil dibuat. Silakan login.');registering=false;renderAuth();$('email').value=email;$('password').value='';
- }else{let u=getUsers()[email];if(!u||u.pass!==pass){showError('Email atau password tidak cocok.');return}user={email,name:u.name};localStorage.setItem('lume_session',JSON.stringify(user));enter()}
+"use strict";
+const KEY="lume2";
+const REPLIES=["Halo juga! 😊","Wah, apa kabar?","Boleh banget!","Haha iya betul","Oke siap 👍","Lagi apa nih?"];
+const DIRECTORY={
+ alex:{name:"Alex",bio:"Hey! How are you?"},
+ eva:{name:"Eva Robinson",bio:"Share a fun fact about yourself"},
+ miri:{name:"Miri",bio:"Love ✿"},
+ support:{name:"Support",bio:"Ada yang bisa dibantu?"}
 };
-function enter(){if(!user){try{user=JSON.parse(localStorage.getItem('lume_session')||'null')}catch{}}if(!user)return;
- $('auth').hidden=true;$('app').hidden=false;$('profileName').textContent=user.name;$('avatar').textContent=user.name.slice(0,1).toUpperCase()}
-$('logout').onclick=()=>{localStorage.removeItem('lume_session');user=null;renderAuth()};
-$('form').onsubmit=e=>{e.preventDefault();let msg=$('message').value.trim();if(!msg)return;add(msg,true);$('message').value='';setTimeout(()=>add(reply(msg),false),350)};
-function add(text,mine){let d=document.createElement('div');d.className='bubble'+(mine?' mine':'');d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
-function reply(msg){let s=msg.toLowerCase();if(/halo|hai|hello|pagi|siang|malam/.test(s))return'Halo juga! Ada yang bisa Lumé bantu?';if(s.includes('nama'))return'Aku Lumé AI, teman ngobrol virtualmu.';if(s.includes('bantu'))return'Tentu. Ceritakan apa yang ingin kamu kerjakan, nanti kita bahas langkah demi langkah.';return'Aku menerima pesanmu: “'+msg+'”. Ini masih versi demo offline, jadi jawabanku terbatas. Untuk AI sungguhan, aplikasi perlu dihubungkan ke layanan AI melalui backend yang aman.'}
-renderAuth();enter();
+const DEFAULT={
+ me:{name:"",user:"",bio:"",avatar:"",done:false,following:0,followers:0,viewers:0},
+ chats:[],set:{msg:true,fol:true,th:"hijau"}
+};
+let S=loadState(),V={s:"list",i:0};
+const A=document.getElementById("app");
+function loadState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(!saved)return structuredClone(DEFAULT);
+  return {...structuredClone(DEFAULT),...saved,me:{...DEFAULT.me,...saved.me},set:{...DEFAULT.set,...saved.set},chats:Array.isArray(saved.chats)?saved.chats:[]};
+ }catch(e){return structuredClone(DEFAULT)}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Penyimpanan penuh atau tidak tersedia.")}}
+document.documentElement.dataset.th=S.set.th||"hijau";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nowT=()=>{const d=new Date();return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
+const tick=m=>m.me?`<span class="tk ${m.read?"b":"w"}">✓✓</span>`:"";
+function avatar(p,extra=""){const letter=esc((p.name||"?").slice(0,1).toUpperCase());return `<div class="av ${extra}" ${p.avatar?`style="background-image:url('${esc(p.avatar)}')"`:""}>${p.avatar?"":letter}</div>`}
+function nav(){return `<div class="nav"><button class="${V.s==="list"?"on":""}" data-a="go" data-v="list">💬</button><button class="plus" data-a="add">+</button><button class="${V.s==="me"?"on":""}" data-a="go" data-v="me">👤</button></div>`}
+function draw(){
+ if(!S.me.done)return welcome();
+ if(V.s==="chat"&&S.chats[V.i])return chat();
+ if(V.s==="prof"&&S.chats[V.i])return prof(S.chats[V.i],false);
+ if(V.s==="me")return prof(S.me,true);
+ V.s="list";list();
+}
+function welcome(){
+ A.innerHTML=`<div class="scr wel"><div style="font-size:56px">🌿</div><h1>Selamat datang!</h1><p style="color:var(--mu)">Buat namamu sendiri dulu ya</p><div class="f"><input id="wn" placeholder="Nama kamu" maxlength="24"><input id="wu" placeholder="@username unik" maxlength="20" autocapitalize="none"><textarea id="wb" placeholder="Info singkat, misal: Hi!"></textarea><div class="err" id="er"></div><button class="btn" data-a="start">Mulai</button></div></div>`;
+}
+function start(){
+ const n=document.getElementById("wn").value.trim();
+ const u=document.getElementById("wu").value.trim().replace(/^@/,"").toLowerCase();
+ const b=document.getElementById("wb").value.trim()||"Hi!";
+ const er=document.getElementById("er");
+ if(!n){er.textContent="⚠️ Nama wajib diisi.";return}
+ if(!/^[a-z0-9_.]{3,20}$/.test(u)){er.textContent="⚠️ Username harus 3–20 karakter: huruf, angka, _ atau titik.";return}
+ if(S.chats.some(c=>c.user===u)){er.textContent="Username ini sudah ada di daftar chat.";return}
+ Object.assign(S.me,{name:n,user:u,bio:b,done:true});save();V={s:"list",i:0};draw();
+}
+function list(){
+ let h=`<div class="scr"><div class="top"><div data-a="go" data-v="me">${avatar(S.me)}</div><div class="ts"><div><b>${S.me.viewers||0}</b><span>Dilihat</span></div><div><b>${S.me.followers||0}</b><span>Pengikut</span></div><div><b>${S.me.following||0}</b><span>Mengikuti</span></div></div><button class="ib" data-a="add">🔍</button></div><div class="tabs"><span class="pill on">Pesan</span></div><div class="list">`;
+ if(!S.chats.length)h+=`<div class="empty"><div class="big">🍃</div><b>Belum ada chat</b><br>Tekan tombol + untuk mencari teman lewat @username</div>`;
+ S.chats.forEach((c,i)=>{const last=c.msgs?.[c.msgs.length-1];h+=`<div class="row" data-a="open" data-v="${i}">${avatar(c)}<div class="t"><b>${esc(c.name)}</b><small>${last?tick(last)+" "+esc(last.text):"Ketuk untuk mulai chat"}</small></div><span class="tm">${last?esc(last.time):""}</span></div>`});
+ A.innerHTML=h+`</div>${nav()}</div>`;
+}
+function msgsHTML(c){
+ return c.msgs?.length?c.msgs.map(m=>`<div class="m ${m.me?"me":"th"}">${esc(m.text)}<i>${esc(m.time)}${tick(m)}</i></div>`).join(""):`<div class="hint">Belum ada pesan. Sapa @${esc(c.user)} 👋</div>`;
+}
+function chat(){
+ const c=S.chats[V.i];
+ A.innerHTML=`<div class="scr"><div class="top"><button class="ib" data-a="go" data-v="list">‹</button><div class="row" style="flex:1;padding:0;border:0" data-a="prof">${avatar(c)}<div class="t"><b>${esc(c.name)}</b><small>@${esc(c.user)}</small></div></div></div><div class="msgs" id="ms">${msgsHTML(c)}</div><div class="bar"><input id="mi" placeholder="Tulis pesan..." autocomplete="off"><button class="btn" data-a="send">➤</button></div></div>`;
+ const ms=document.getElementById("ms");ms.scrollTop=ms.scrollHeight;
+}
+function upd(c){
+ if(V.s==="chat"&&S.chats[V.i]===c){const ms=document.getElementById("ms");if(ms){ms.innerHTML=msgsHTML(c);ms.scrollTop=ms.scrollHeight}}
+ else if(V.s==="list")draw();
+}
+function send(){
+ const c=S.chats[V.i],inp=document.getElementById("mi");if(!c||!inp)return;
+ const t=inp.value.trim();if(!t)return;
+ const m={me:true,text:t,time:nowT(),read:false};c.msgs.push(m);inp.value="";save();upd(c);inp.focus();
+ setTimeout(()=>{m.read=true;save();upd(c)},1800);
+ setTimeout(()=>{
+  const reply=REPLIES[Math.floor(Math.random()*REPLIES.length)];
+  c.msgs.push({me:false,text:reply,time:nowT()});
+  if(!c.vw){c.vw=1;S.me.viewers=(S.me.viewers||0)+1}
+  save();if(S.set.msg&&!(V.s==="chat"&&S.chats[V.i]===c))toast("💬 "+c.name+": "+reply);upd(c);
+ },3200);
+}
+function prof(p,me){
+ if(!me&&!p.seen){p.seen=1;p.viewers=(p.viewers||0)+1;save()}
+ A.innerHTML=`<div class="scr"><div class="top">${me?``:`<button class="ib" data-a="backchat">‹</button>`}<div class="h1">Profil</div>${me?`<button class="ib" data-a="tip" data-v="Notifikasi">🔔</button><button class="ib" data-a="setts">⚙️</button>`:""}</div><div class="list"><div class="pc"><div class="pr"><div class="aw">${avatar(p)}<span class="bd">+</span></div><div><h2>${esc(p.name)}</h2><div class="uid">@${esc(p.user)} ⧉</div></div>${me?`<button class="gl" data-a="edit">Edit profil</button>`:""}</div><div class="bio">${esc(p.bio||"")}</div><div class="st"><div><b>${p.following||0}</b><span>Mengikuti</span></div><div><b>${p.followers||0}</b><span>Pengikut</span></div><div><b>${p.viewers||0}</b><span>Viewers</span></div></div></div>${me?"":`<button class="btn" data-a="fol">${p.followed?"Batal ikuti":"Ikuti"}</button> <button class="btn g" data-a="backchat">Kirim pesan</button>`}</div>${me?nav():""}</div>`;
+}
+function fol(){
+ const p=S.chats[V.i];if(!p)return;
+ p.followed=!p.followed;p.followers=Math.max(0,(p.followers||0)+(p.followed?1:-1));
+ S.me.following=S.chats.filter(c=>c.followed).length;save();draw();
+ if(p.followed&&!p.fb)setTimeout(()=>{if(!p.followed||p.fb)return;p.fb=1;S.me.followers=(S.me.followers||0)+1;S.me.viewers=(S.me.viewers||0)+1;save();if(S.set.fol)toast("👥 @"+p.user+" mengikutimu balik");if(V.s==="me")draw()},2500);
+}
+function modal(content){
+ const d=document.createElement("div");d.className="mod";d.innerHTML=`<div>${content}</div>`;A.appendChild(d);return d;
+}
+function toast(t){
+ const d=document.createElement("div");d.className="toast";d.textContent=t;A.appendChild(d);setTimeout(()=>d.remove(),3200);
+}
+function tip(t){modal(`<h3>${esc(t)}</h3><p style="color:var(--mu);margin-top:8px">Belum ada apa-apa di sini.</p><button class="btn" data-a="close" style="margin-top:18px;width:100%">Tutup</button>`)}
+function edit(){
+ const d=modal(`<h3>Edit profil</h3><div style="text-align:center;margin-top:14px"><div class="av" id="pv" style="width:84px;height:84px;margin:0 auto 10px;font-size:34px;${S.me.avatar?`background-image:url('${esc(S.me.avatar)}')`:""}">${S.me.avatar?"":esc((S.me.name||"?")[0].toUpperCase())}</div><button class="gl" data-a="photo">Ganti foto</button><input id="ph" type="file" accept="image/*" hidden></div><div class="f"><label class="lb">Nama</label><input id="en" value="${esc(S.me.name)}" maxlength="24" placeholder="Nama"><label class="lb">Bio</label><textarea id="eb" placeholder="Bio">${esc(S.me.bio)}</textarea><button class="btn" id="es">Simpan</button></div>`);
+ d.querySelector("#es").onclick=()=>{const n=d.querySelector("#en");if(!n.value.trim()){n.placeholder="Nama wajib diisi!";n.style.borderColor="#ff8a80";return}S.me.name=n.value.trim();S.me.bio=d.querySelector("#eb").value.trim();save();draw()};
+}
+function photo(inp){
+ const f=inp.files?.[0];if(!f)return;
+ if(!f.type.startsWith("image/")){toast("Pilih file gambar.");return}
+ const im=new Image();const url=URL.createObjectURL(f);
+ im.onload=()=>{const c=document.createElement("canvas"),scale=Math.min(256/Math.max(im.width,im.height),1);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.me.avatar=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(url);save();const pv=document.getElementById("pv");if(pv){pv.style.backgroundImage=`url('${S.me.avatar}')`;pv.textContent=""}else draw()};
+ im.onerror=()=>{URL.revokeObjectURL(url);toast("Gambar tidak bisa dibuka.")};im.src=url;
+}
+function setts(){
+ const d=modal("");const render=()=>{
+  const s=S.set,T=[["putih","Putih","#fff","#111"],["hitam","Hitam","#000","#fff"],["hijau","Hijau","#2f6b1f","#fff"],["biru","Biru","#1e5bb8","#fff"]];
+  d.firstElementChild.innerHTML=`<h3>Pengaturan</h3><div class="sr"><span>Notif pesan</span><button class="tg ${s.msg?"on":""}" data-k="msg">${s.msg?"Aktif":"Nonaktif"}</button></div><div class="sr"><span>Notif pengikut</span><button class="tg ${s.fol?"on":""}" data-k="fol">${s.fol?"Aktif":"Nonaktif"}</button></div><div style="margin-top:16px">Warna latar</div><div class="th">${T.map(x=>`<button class="${s.th===x[0]?"on":""}" data-t="${x[0]}" style="background:${x[2]};color:${x[3]}">${x[1]}</button>`).join("")}</div><button class="btn" data-a="close" style="width:100%">Selesai</button>`;
+ };
+ render();
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-k],[data-t]");if(!b)return;if(b.dataset.k)S.set[b.dataset.k]=!S.set[b.dataset.k];if(b.dataset.t){S.set.th=b.dataset.t;document.documentElement.dataset.th=b.dataset.t}save();render()});
+}
+function addF(){
+ const d=modal(`<h3>Cari teman</h3><p style="color:var(--mu);font-size:13px;margin-top:4px">Masukkan @username temanmu</p><div class="f"><input id="au" placeholder="@username" autocapitalize="none"><div class="err" id="ae"></div><button class="btn" id="ab">Cari</button></div><p style="font-size:12px;color:var(--mu)">Demo: alex, eva, miri, support</p>`);
+ const search=()=>{
+  const u=d.querySelector("#au").value.trim().replace(/^@/,"").toLowerCase(),e=d.querySelector("#ae");
+  if(!u){e.textContent="⚠️ Isi username dulu.";return}
+  if(u===S.me.user){e.textContent="Itu akunmu sendiri.";return}
+  let x=S.chats.findIndex(c=>c.user===u);
+  if(x<0){const q=DIRECTORY[u];if(!q){e.textContent="Username @"+u+" tidak ditemukan di daftar demo.";return}
+   S.chats.push({user:u,name:q.name,bio:q.bio,avatar:"",followers:0,following:0,viewers:0,msgs:[]});x=S.chats.length-1;save()}
+  V={s:"chat",i:x};draw();
+ };
+ d.querySelector("#ab").onclick=search;
+ d.querySelector("#au").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+}
+A.addEventListener("click",e=>{
+ if(e.target.classList.contains("mod")){e.target.remove();return}
+ const t=e.target.closest("[data-a]");if(!t)return;
+ const a=t.dataset.a,v=t.dataset.v;
+ if(a==="go"){V={s:v,i:0};draw()}
+ else if(a==="open"){V={s:"chat",i:Number(v)};draw()}
+ else if(a==="prof"){V.s="prof";draw()}
+ else if(a==="backchat"){V.s="chat";draw()}
+ else if(a==="add")addF();
+ else if(a==="send")send();
+ else if(a==="fol")fol();
+ else if(a==="edit")edit();
+ else if(a==="photo")document.getElementById("ph")?.click();
+ else if(a==="tip")tip(v);
+ else if(a==="start")start();
+ else if(a==="setts")setts();
+ else if(a==="close")t.closest(".mod")?.remove();
+});
+A.addEventListener("change",e=>{if(e.target.id==="ph")photo(e.target)});
+A.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mi"){e.preventDefault();send()}});
+draw();
 </script></body></html>
